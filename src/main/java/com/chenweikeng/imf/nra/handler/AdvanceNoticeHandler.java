@@ -45,7 +45,7 @@ public class AdvanceNoticeHandler {
       SoundHelper.playConfiguredSound(client);
 
       if (ModConfig.currentSetting.minimizeWindow != WindowMinimizeTiming.NONE) {
-        WindowMinimizeHandler.getInstance().restoreWindow();
+        WindowMinimizeHandler.getInstance().restoreWindow("advance-notice");
       }
     }
   }

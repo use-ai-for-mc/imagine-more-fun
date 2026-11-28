@@ -84,6 +84,17 @@ during the short restore grace period. It must not suppress `Window.onFocus(fals
 26.2's `TextInputManager` uses the real window-focus flag to stop changing the system IME after the
 user switches to another application.
 
+Window restoration is owned by `WindowMinimizeHandler`. Both manual seat mounting and autograb
+use `CursorManager`'s riding/vehicle transitions; a manual mount does not require an autograb region.
+An enabled automatic-minimize mode restores the window on the corresponding end transition.
+Restoration explicitly shows, maximizes, and focuses a window (or retains fullscreen mode), rather
+than relying on an attention request. `WindowRestoreController` waits for deminiaturization before
+requesting focus, checks the actual visibility/maximize/focus flags, and retries every 200 ms for at
+most three seconds. Success stops retries immediately; a new minimize or disconnect cancels them.
+The restore grace suppresses the inactive pause for 60 ticks while preserving vanilla focus events.
+Restore requests, confirmed success, and timeouts are logged; geometry monitoring ignores iconified
+windows. Native foreground activation still requires in-game validation after a full restart.
+
 ### PIM
 
 `com.chenweikeng.imf.pim.*` owns the `/pim` client command and GUI, collection handlers, valuation,

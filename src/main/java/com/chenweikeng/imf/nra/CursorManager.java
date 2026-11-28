@@ -188,8 +188,7 @@ public class CursorManager {
         };
 
     if (shouldRestoreOnThisTick) {
-      state.setWindowRestoreGrace(10);
-      windowMinimizeHandler.restoreWindow();
+      windowMinimizeHandler.restoreWindow("ride-end");
     }
     if (wasRiding && !isRiding) {
       windowMinimizeHandler.requestAttention();
@@ -244,7 +243,7 @@ public class CursorManager {
     autograbFailureRestored = true;
     GameState.getInstance().clearRubberBand();
     if (ModConfig.currentSetting.minimizeWindow != WindowMinimizeTiming.NONE) {
-      windowMinimizeHandler.restoreWindow();
+      windowMinimizeHandler.restoreWindow("autograb-failure");
       minimizedDuringAutograb = false;
     }
     windowMinimizeHandler.requestAttention();
@@ -266,6 +265,7 @@ public class CursorManager {
   }
 
   public void reset() {
+    windowMinimizeHandler.reset();
     wasRiding = false;
     wasOnVehicle = false;
     wasPassenger = false;
