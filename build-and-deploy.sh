@@ -74,15 +74,21 @@ if command -v dotnet &>/dev/null; then
             -p:PublishSingleFile=true -o publish 2>&1 | grep -v "warning MSB3277" || true
     )
     WEBVIEW_EXE="${PROJECT_DIR}/native/windows/publish/webview-helper.exe"
-    WEBVIEW2_DLL="${PROJECT_DIR}/native/windows/publish/runtimes/win-x64/native/WebView2Loader.dll"
+    # .NET 10 used the runtimes path; newer SDKs may publish the loader at the root.
+    WEBVIEW2_DLL="${PROJECT_DIR}/native/windows/publish/WebView2Loader.dll"
+    if [ ! -f "${WEBVIEW2_DLL}" ]; then
+        WEBVIEW2_DLL="${PROJECT_DIR}/native/windows/publish/runtimes/win-x64/native/WebView2Loader.dll"
+    fi
     if [ -f "${WEBVIEW_EXE}" ]; then
         cp "${WEBVIEW_EXE}" "${PROJECT_DIR}/src/main/resources/native/windows/webview-helper.exe"
         # WebView2Loader.dll is the unmanaged loader webview-helper.exe needs at runtime;
         # WebViewBridge extracts it alongside the exe on Windows.
         if [ -f "${WEBVIEW2_DLL}" ]; then
             cp "${WEBVIEW2_DLL}" "${PROJECT_DIR}/src/main/resources/native/windows/WebView2Loader.dll"
+            echo "Copied webview-helper.exe (+ WebView2Loader.dll) into resources."
+        else
+            echo "WARNING: webview-helper.exe was produced, but WebView2Loader.dll was not found in either publish location."
         fi
-        echo "Copied webview-helper.exe (+ WebView2Loader.dll) into resources."
     else
         echo "WARNING: webview-helper.exe not produced; Windows OpenAudioMc audio will be unavailable."
     fi

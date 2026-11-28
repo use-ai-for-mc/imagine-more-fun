@@ -62,7 +62,17 @@ jobs:
         run: |
           mkdir -p native-out
           cp native/windows/publish/webview-helper.exe native-out/
-          cp native/windows/publish/runtimes/win-x64/native/WebView2Loader.dll native-out/
+          # .NET 10 used the runtimes path; newer SDKs may publish the loader at the root.
+          WEBVIEW2_DLL="native/windows/publish/WebView2Loader.dll"
+          if [ ! -f "$WEBVIEW2_DLL" ]; then
+            WEBVIEW2_DLL="native/windows/publish/runtimes/win-x64/native/WebView2Loader.dll"
+          fi
+          if [ ! -f "$WEBVIEW2_DLL" ]; then
+            echo "WebView2Loader.dll missing from publish output:" >&2
+            ls -lhR native/windows/publish
+            exit 1
+          fi
+          cp "$WEBVIEW2_DLL" native-out/
           cp native/windows/status/publish/status-helper.exe native-out/
           ls -lh native-out/
 
