@@ -3,17 +3,13 @@ package com.chenweikeng.imf.mixin;
 import com.chenweikeng.imf.skincache.prewarm.ChunkHeadScanner;
 import com.chenweikeng.imf.skincache.prewarm.PrewarmRegistry;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.levelgen.Heightmap;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -41,9 +37,7 @@ public abstract class SkinCacheClientChunkCacheMixin {
   private void skincache$onChunkLoad(
       int chunkX,
       int chunkZ,
-      FriendlyByteBuf readBuffer,
-      Map<Heightmap.Types, long[]> heightmaps,
-      Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> blockEntities,
+      ClientboundLevelChunkPacketData chunkData,
       CallbackInfoReturnable<LevelChunk> cir) {
     LevelChunk chunk = cir.getReturnValue();
     if (chunk == null) return;

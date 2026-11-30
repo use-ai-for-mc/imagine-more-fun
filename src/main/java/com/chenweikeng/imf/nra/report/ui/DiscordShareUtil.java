@@ -43,7 +43,7 @@ public final class DiscordShareUtil {
   /**
    * Copy an image to the system clipboard using OS-native commands. Java writes the PNG to a temp
    * file; the OS clipboard tool reads it natively — no AWT Toolkit involved (AWT clipboard is
-   * isolated from the system pasteboard in GLFW apps like Minecraft).
+   * isolated from the system pasteboard in desktop apps like Minecraft).
    *
    * @return true if clipboard was set successfully
    */

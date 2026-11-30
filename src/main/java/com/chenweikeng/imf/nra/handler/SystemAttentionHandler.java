@@ -4,15 +4,14 @@ import com.chenweikeng.imf.nra.GameState;
 import com.chenweikeng.imf.nra.Timing;
 import com.chenweikeng.imf.nra.config.ModConfig;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLVideo;
 
 /**
  * Escalates the not-riding alert to the OS level: bounces the Dock icon on macOS / flashes the
- * taskbar button on Windows via {@code glfwRequestWindowAttention}, so an unfocused or minimized
- * game window still gets the user's attention. GLFW exposes only the one-shot informational
- * request, so sustained intensity is achieved by re-requesting attention on an interval while the
- * alert keeps firing and the window stays unfocused. Unlike {@link WindowMinimizeHandler}, this
- * never steals focus.
+ * taskbar button on Windows via {@code SDL_FlashWindow}, so an unfocused or minimized game window
+ * still gets the user's attention. Sustained intensity is achieved by requesting attention on an
+ * interval while the alert keeps firing and the window stays unfocused. Unlike {@link
+ * WindowMinimizeHandler}, this never steals focus.
  */
 public class SystemAttentionHandler {
   private static SystemAttentionHandler instance;
@@ -60,7 +59,7 @@ public class SystemAttentionHandler {
       return;
     }
     long handle = client.getWindow().handle();
-    if (GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE) {
+    if (client.getWindow().isFocused()) {
       return;
     }
     long currentTick = GameState.getInstance().getAbsoluteTickCounter();
@@ -69,7 +68,7 @@ public class SystemAttentionHandler {
       return;
     }
     lastRequestTick = currentTick;
-    client.execute(() -> GLFW.glfwRequestWindowAttention(handle));
+    client.execute(() -> SDLVideo.SDL_FlashWindow(handle, SDLVideo.SDL_FLASH_UNTIL_FOCUSED));
   }
 
   public void reset() {

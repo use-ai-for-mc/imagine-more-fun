@@ -31,6 +31,7 @@ public class NraEntityRenderDispatcherShouldRenderMixin {
       double camX,
       double camY,
       double camZ,
+      float partialTicks,
       CallbackInfoReturnable<Boolean> cir) {
     if (!SpaceMountainOverride.isActive()) return;
     if (entity instanceof ItemFrame frame && frame.getItem().is(Items.NETHER_STAR)) {

@@ -31,7 +31,7 @@ public class NraClientPacketListenerChunkMixin {
   private void imf$sealOnChunkLoad(ClientboundLevelChunkWithLightPacket packet, CallbackInfo ci) {
     ClientLevel level = Minecraft.getInstance().level;
     if (level == null) return;
-    LevelChunk chunk = level.getChunkSource().getChunkNow(packet.getX(), packet.getZ());
+    LevelChunk chunk = level.getChunkSource().getChunkNow(packet.x(), packet.z());
     if (chunk != null) SpaceMountainBlockOverride.sealChunk(chunk);
   }
 
