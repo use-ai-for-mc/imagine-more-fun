@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class NraMinecraftMixin {
   /**
    * Keep the game from opening its pause screen when IMF deliberately releases the cursor during a
-   * ride. Window focus itself must still be recorded by vanilla: Minecraft 26.2's TextInputManager
+   * ride. Window focus itself must still be recorded by vanilla: Minecraft 26.3's TextInputManager
    * relies on Window.isFocused() to stop changing the system IME after the user switches to another
    * application.
    */

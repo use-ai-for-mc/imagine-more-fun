@@ -14,7 +14,6 @@ public class ImfQuestParticlePacketMixin {
   // RETURN runs after vanilla's client-thread handoff; HEAD also runs on the network thread.
   @Inject(method = "handleParticleEvent", at = @At("RETURN"))
   private void imf$observeQuestDust(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
-    QuestCollectibleGlow.observeDust(
-        packet.getParticle(), packet.getX(), packet.getY(), packet.getZ());
+    QuestCollectibleGlow.observeDust(packet.particle(), packet.x(), packet.y(), packet.z());
   }
 }

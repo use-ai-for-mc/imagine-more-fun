@@ -2,7 +2,7 @@ package com.chenweikeng.imf.nra.handler;
 
 import com.chenweikeng.imf.nra.GameState;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLVideo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,7 +12,7 @@ public final class WindowMinimizeHandler {
   // Monitor for 15 seconds (300 ticks @ 20tps) after each restore; long enough
   // to catch a click-induced resize/iconify but short enough to avoid log spam.
   private static final int MONITOR_TICKS = 300;
-  // If GLFW hands us a frame this small in either axis during the post-restore
+  // If SDL hands us a frame this small in either axis during the post-restore
   // grace window, assume something (deminiaturize animation frame, window-snap
   // to narrow strip, etc.) bogusly shrank us and force the pre-minimize
   // geometry back. 500 comfortably covers both the ~73x175 dock-thumbnail case
@@ -47,26 +47,26 @@ public final class WindowMinimizeHandler {
     long h = client.getWindow().handle();
     tickRestore(h);
     if (monitorTicksLeft <= 0) return;
-    if (GLFW.glfwGetWindowAttrib(h, GLFW.GLFW_ICONIFIED) == GLFW.GLFW_TRUE) {
+    if (hasWindowFlag(h, SDLVideo.SDL_WINDOW_MINIMIZED)) {
       monitorTicksLeft--;
       return;
     }
 
-    int[] sw = new int[1], sh = new int[1];
-    int[] px = new int[1], py = new int[1];
-    GLFW.glfwGetWindowSize(h, sw, sh);
-    GLFW.glfwGetWindowPos(h, px, py);
+    int currentW = client.getWindow().getScreenWidth();
+    int currentH = client.getWindow().getScreenHeight();
+    int currentX = client.getWindow().getX();
+    int currentY = client.getWindow().getY();
 
     if (!recoveryAttempted
         && hasSavedState
-        && (sw[0] < SHRINK_THRESHOLD_PX || sh[0] < SHRINK_THRESHOLD_PX)) {
+        && (currentW < SHRINK_THRESHOLD_PX || currentH < SHRINK_THRESHOLD_PX)) {
       recoveryAttempted = true;
       LOGGER.warn(
           "[monitor] shrink detected {}x{} at ({},{}); restoring to {}x{} at ({},{}) maximized={}",
-          sw[0],
-          sh[0],
-          px[0],
-          py[0],
+          currentW,
+          currentH,
+          currentX,
+          currentY,
           savedW,
           savedH,
           savedX,
@@ -75,10 +75,10 @@ public final class WindowMinimizeHandler {
       int targetW = savedW, targetH = savedH, targetX = savedX, targetY = savedY;
       client.execute(
           () -> {
-            GLFW.glfwSetWindowPos(h, targetX, targetY);
-            GLFW.glfwSetWindowSize(h, targetW, targetH);
-            if (GLFW.glfwGetWindowMonitor(h) == 0) {
-              GLFW.glfwMaximizeWindow(h);
+            SDLVideo.SDL_SetWindowPosition(h, targetX, targetY);
+            SDLVideo.SDL_SetWindowSize(h, targetW, targetH);
+            if (!hasWindowFlag(h, SDLVideo.SDL_WINDOW_FULLSCREEN)) {
+              SDLVideo.SDL_MaximizeWindow(h);
             }
           });
     }
@@ -95,22 +95,18 @@ public final class WindowMinimizeHandler {
     }
 
     long handle = client.getWindow().handle();
-    boolean isMinimized = GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_ICONIFIED) == GLFW.GLFW_TRUE;
+    boolean isMinimized = hasWindowFlag(handle, SDLVideo.SDL_WINDOW_MINIMIZED);
 
     if (!isMinimized) {
-      int[] sw = new int[1], sh = new int[1];
-      int[] px = new int[1], py = new int[1];
-      GLFW.glfwGetWindowSize(handle, sw, sh);
-      GLFW.glfwGetWindowPos(handle, px, py);
-      savedW = sw[0];
-      savedH = sh[0];
-      savedX = px[0];
-      savedY = py[0];
-      savedMaximized = GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_MAXIMIZED) == GLFW.GLFW_TRUE;
+      savedW = client.getWindow().getScreenWidth();
+      savedH = client.getWindow().getScreenHeight();
+      savedX = client.getWindow().getX();
+      savedY = client.getWindow().getY();
+      savedMaximized = hasWindowFlag(handle, SDLVideo.SDL_WINDOW_MAXIMIZED);
       hasSavedState = true;
       client.execute(
           () -> {
-            GLFW.glfwIconifyWindow(handle);
+            SDLVideo.SDL_MinimizeWindow(handle);
           });
     }
   }
@@ -123,14 +119,14 @@ public final class WindowMinimizeHandler {
     }
 
     long handle = client.getWindow().handle();
-    boolean isMinimized = GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_ICONIFIED) == GLFW.GLFW_TRUE;
+    boolean isMinimized = hasWindowFlag(handle, SDLVideo.SDL_WINDOW_MINIMIZED);
 
     if (!isMinimized) {
       client.execute(
           () -> {
             long h = client.getWindow().handle();
-            GLFW.glfwFocusWindow(h);
-            GLFW.glfwRequestWindowAttention(h);
+            SDLVideo.SDL_RaiseWindow(h);
+            SDLVideo.SDL_FlashWindow(h, SDLVideo.SDL_FLASH_UNTIL_FOCUSED);
           });
     }
   }
@@ -148,15 +144,15 @@ public final class WindowMinimizeHandler {
           LOGGER.info(
               "Window restore requested (reason={}, iconified={}, focused={}, maximized={})",
               reason,
-              GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_ICONIFIED),
-              GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_FOCUSED),
-              GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_MAXIMIZED));
+              hasWindowFlag(handle, SDLVideo.SDL_WINDOW_MINIMIZED),
+              hasWindowFlag(handle, SDLVideo.SDL_WINDOW_INPUT_FOCUS),
+              hasWindowFlag(handle, SDLVideo.SDL_WINDOW_MAXIMIZED));
           recoveryAttempted = false;
           monitorTicksLeft = MONITOR_TICKS;
           GameState.getInstance().setWindowRestoreGrace(60);
           ReminderHandler.getInstance().resetAudioReminderTimer();
           restoreController.start(monotonicMillis());
-          GLFW.glfwRequestWindowAttention(handle);
+          SDLVideo.SDL_FlashWindow(handle, SDLVideo.SDL_FLASH_UNTIL_FOCUSED);
           tickRestore(handle);
         });
   }
@@ -172,39 +168,39 @@ public final class WindowMinimizeHandler {
             monotonicMillis(),
             new WindowRestoreController.WindowAccess() {
               public boolean isIconified() {
-                return GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_ICONIFIED) == GLFW.GLFW_TRUE;
+                return hasWindowFlag(handle, SDLVideo.SDL_WINDOW_MINIMIZED);
               }
 
               public boolean isVisible() {
-                return GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_VISIBLE) == GLFW.GLFW_TRUE;
+                return !hasWindowFlag(handle, SDLVideo.SDL_WINDOW_HIDDEN);
               }
 
               public boolean isMaximized() {
-                return GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_MAXIMIZED) == GLFW.GLFW_TRUE;
+                return hasWindowFlag(handle, SDLVideo.SDL_WINDOW_MAXIMIZED);
               }
 
               public boolean isFocused() {
-                return GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE;
+                return hasWindowFlag(handle, SDLVideo.SDL_WINDOW_INPUT_FOCUS);
               }
 
               public boolean isFullscreen() {
-                return GLFW.glfwGetWindowMonitor(handle) != 0;
+                return hasWindowFlag(handle, SDLVideo.SDL_WINDOW_FULLSCREEN);
               }
 
               public void restore() {
-                GLFW.glfwRestoreWindow(handle);
+                SDLVideo.SDL_RestoreWindow(handle);
               }
 
               public void show() {
-                GLFW.glfwShowWindow(handle);
+                SDLVideo.SDL_ShowWindow(handle);
               }
 
               public void maximize() {
-                GLFW.glfwMaximizeWindow(handle);
+                SDLVideo.SDL_MaximizeWindow(handle);
               }
 
               public void focus() {
-                GLFW.glfwFocusWindow(handle);
+                SDLVideo.SDL_RaiseWindow(handle);
               }
             });
     if (result == WindowRestoreController.Result.SUCCEEDED) {
@@ -212,11 +208,15 @@ public final class WindowMinimizeHandler {
     } else if (result == WindowRestoreController.Result.TIMED_OUT) {
       LOGGER.warn(
           "Window restore timed out (iconified={}, visible={}, focused={}, maximized={})",
-          GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_ICONIFIED),
-          GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_VISIBLE),
-          GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_FOCUSED),
-          GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_MAXIMIZED));
+          hasWindowFlag(handle, SDLVideo.SDL_WINDOW_MINIMIZED),
+          !hasWindowFlag(handle, SDLVideo.SDL_WINDOW_HIDDEN),
+          hasWindowFlag(handle, SDLVideo.SDL_WINDOW_INPUT_FOCUS),
+          hasWindowFlag(handle, SDLVideo.SDL_WINDOW_MAXIMIZED));
     }
+  }
+
+  private static boolean hasWindowFlag(long handle, long flag) {
+    return (SDLVideo.SDL_GetWindowFlags(handle) & flag) != 0;
   }
 
   public void reset() {

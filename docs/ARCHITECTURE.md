@@ -5,7 +5,7 @@ code that alters initialization, module ownership, storage, event lifecycles, or
 
 ## Runtime and entrypoint
 
-- Client-side Fabric mod for Minecraft 26.2 and Java 25.
+- Client-side Fabric mod for Minecraft 26.3 and Java 25.
 - Mod ID and archive base name: `imaginemorefun`.
 - Single Fabric client entrypoint: `com.chenweikeng.imf.ImfClient`.
 - `ImfClient.onInitializeClient()` runs in this order:
@@ -81,7 +81,7 @@ summary/report, not per-item chat messages or routine INFO logging.
 
 Automatic cursor release suppresses only Minecraft's `pauseIfInactive()` behavior while riding or
 during the short restore grace period. It must not suppress `Window.onFocus(false)`: Minecraft
-26.2's `TextInputManager` uses the real window-focus flag to stop changing the system IME after the
+26.3's `TextInputManager` uses the real window-focus flag to stop changing the system IME after the
 user switches to another application.
 
 Window restoration is owned by `WindowMinimizeHandler`. Both manual seat mounting and autograb

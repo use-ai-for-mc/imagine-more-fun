@@ -1,12 +1,13 @@
 package com.chenweikeng.imf.nra.quest;
 
 import com.chenweikeng.imf.ImfClient;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -41,16 +42,16 @@ public final class QuestCollectibleBeamRenderer {
     RenderPipeline.Builder builder =
         RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath(ImfClient.MOD_ID, "pipeline/" + name))
-            .withVertexShader(vanilla.getVertexShader())
-            .withFragmentShader(vanilla.getFragmentShader())
+            .withVertexShader(vanilla.getShaders().get(ShaderType.VERTEX))
+            .withFragmentShader(vanilla.getShaders().get(ShaderType.FRAGMENT))
             .withVertexBinding(0, vanilla.getVertexFormatBinding(0))
             .withPrimitiveTopology(vanilla.getPrimitiveTopology())
             .withCull(vanilla.isCull())
             .withPolygonMode(vanilla.getPolygonMode())
-            .withColorTargetState(vanilla.getColorTargetState())
+            .withColorTargetState(vanilla.getColorTargetStates().get(0))
             .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false));
     vanilla.getBindGroupLayouts().forEach(builder::withBindGroupLayout);
-    // Vanilla beacon pipelines have no shader defines in 26.2.
+    // Vanilla beacon pipelines have no shader defines.
     return builder.build();
   }
 
@@ -123,7 +124,7 @@ public final class QuestCollectibleBeamRenderer {
     float textureOffset = Mth.frac(scroll * 0.2F - Mth.floor(scroll * 0.1F));
 
     poseStack.pushPose();
-    poseStack.mulPose(Axis.YP.rotationDegrees(animationTime * 2.25F - 45.0F));
+    poseStack.rotateDegrees(Axis.YP, animationTime * 2.25F - 45.0F);
     float innerV2 = -1.0F + textureOffset;
     float innerV1 = height * (0.5F / solidRadius) + innerV2;
     collector.submitCustomGeometry(

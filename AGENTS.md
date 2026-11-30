@@ -41,7 +41,7 @@ plain `cp`; a running JVM may still hold the prior JAR inode open. See
 
 ## Architecture at a glance
 
-ImagineMoreFun is a client-side Fabric 26.2 mod for `*.imaginefun.net`. `ImfClient` is the single
+ImagineMoreFun is a client-side Fabric 26.3 mod for `*.imaginefun.net`. `ImfClient` is the single
 Fabric entrypoint. It runs storage migration, registers Space Mountain helpers, initializes NRA,
 PIM, and SkinCache, then initializes Canoe Helper.
 
