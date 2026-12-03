@@ -1,10 +1,10 @@
 # ImagineMoreFun
 
-A quality-of-life mod for the **ImagineFun** Minecraft server. It adds a ride tracker with goal HUDs, a daily ride planner, pin-collection tooling, visual and audio tweaks, and a themed Space Mountain overlay — all to make long sessions on ImagineFun smoother.
+A quality-of-life mod for the **ImagineFun** Minecraft server. It adds a Strategy Hub ride tracker, pin-collection tooling, visual and audio tweaks, and a themed Space Mountain overlay — all to make long sessions on ImagineFun smoother.
 
 Every feature only activates while you are connected to an `*.imaginefun.net` server. On any other server, or in single-player, the mod stays dormant.
 
-**Current release:** [ImagineMoreFun 3.4.3](https://github.com/use-ai-for-mc/imagine-more-fun/releases/tag/v3.4.3) for Minecraft 26.2
+**Current release:** [ImagineMoreFun 3.5.0](https://github.com/use-ai-for-mc/imagine-more-fun/releases/tag/v3.5.0) for Minecraft 26.2
 
 > **Replaces Not Riding Alert, Pim!, and SkinCache**
 >
@@ -17,7 +17,7 @@ Every feature only activates while you are connected to an `*.imaginefun.net` se
 
 1. Install Minecraft 26.2 with Fabric Loader 0.19.3 or newer.
 2. Add Fabric API and Cloth Config using the compatible versions listed below.
-3. Download `imaginemorefun-3.4.3.jar` and place it in the instance's `mods` folder.
+3. Download `imaginemorefun-3.5.0.jar` and place it in the instance's `mods` folder.
 4. Remove any standalone Not Riding Alert, Pim!, or SkinCache jars, then fully restart Minecraft.
 
 ## Requirements
@@ -37,11 +37,10 @@ Every feature only activates while you are connected to an `*.imaginefun.net` se
 
 ## Features
 
-### Ride tracking & planning
+### Ride tracking
 
 - **Not-riding alert** — an optional sound when you are not on a ride, with a minimum-ride-time filter.
-- **Ride tracker** — an on-screen list of rides and your progress toward a goal (1K / 5K / 10K), with multiple layouts, sort rules, closest-ride highlighting, per-ride max-goal overrides, and customizable colors. Show it always, only while riding, only while not riding, or never.
-- **Ride plan** — a chained "do this, then that" daily plan across the top of the screen, with live progress and automatic extension as you finish steps. The server's Daily Objectives are folded in automatically.
+- **Ride tracker (Strategy Hub)** — a top-bar two-column list of rides and your progress toward a goal (1K / 5K / 10K), with sort rules, closest-ride highlighting, per-ride max-goal overrides, and customizable colors. Show it always, only while riding, only while not riding, or never.
 - **Daily ride report** — a per-day summary screen, with popup or chat reminders.
 - **Session stats** — today's ride count, ride time, rides-per-hour, and streak.
 - **Advance-notice chime** — a sound a few seconds before selected rides end, configured through an exceptions-only ride editor.
@@ -56,10 +55,10 @@ Every feature only activates while you are connected to an `*.imaginefun.net` se
 
 - **ImagineFun application icon** — uses the ImagineFun logo in the macOS Dock or Windows taskbar
   while connected, then restores the normal Minecraft icon on disconnect.
-- **Screen tweaks** — dim-while-riding, fullbright, modernized closed captions, and toggles to hide the scoreboard, chat, health bar, name tags, hotbar, XP level, and love-potion messages.
+- **Screen tweaks** — dim-while-riding, fullbright, and toggles to hide the scoreboard, chat, health bar, name tags, hotbar, XP level, and love-potion messages.
 - **Firework viewing** — alerts, time-of-day changes, and blindness are suppressed inside the firework area.
 - **Space Mountain enhancements** — a client-side overlay for Space Mountain / Hyperspace Mountain rides: a cleaned-up dome, an animated launch-tunnel screen effect, the coaster track, a projected starfield, and hidden show props. On by default; a master toggle reverts to vanilla visuals.
-- **Quest collectible guidance** — while a server quest shows a distance, outlines identified props and NPC markers, draws a through-wall beam, a purple radar crescent within 300 blocks, and forces night while those targets are visible.
+- **Quest collectible guidance** — while a server quest shows a distance, outlines identified props and NPC markers, draws a through-wall beam, a toggleable purple radar crescent within 300 blocks, and forces night while those targets are visible.
 
 ### Pin collecting
 
