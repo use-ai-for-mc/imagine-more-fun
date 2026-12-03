@@ -4,6 +4,7 @@ import com.chenweikeng.imf.nra.config.ConfigSetting;
 import com.chenweikeng.imf.nra.config.profile.ui.ButtonRenderer;
 import com.chenweikeng.imf.nra.ride.RideName;
 import com.chenweikeng.imf.nra.util.TimeFormatUtil;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntSupplier;
@@ -304,7 +305,7 @@ public class RideValueOverridesScreen extends Screen {
 
       @Override
       public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
           int mouseX = (int) event.x();
           int mouseY = (int) event.y();
           int controlsX = getContentX() + getContentWidth() - controlsWidth() - 4;
@@ -360,7 +361,7 @@ public class RideValueOverridesScreen extends Screen {
 
       @Override
       public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
           addOverride(ride);
           return true;
         }

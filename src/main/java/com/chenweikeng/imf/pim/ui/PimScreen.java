@@ -10,6 +10,7 @@ import com.chenweikeng.imf.pim.screen.PinBookHandler;
 import com.chenweikeng.imf.pim.screen.PinDetailHandler;
 import com.chenweikeng.imf.pim.screen.PinRarityHandler;
 import com.chenweikeng.imf.pim.tracker.BossBarTracker;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -225,7 +226,7 @@ public class PimScreen extends Screen {
       return true;
     }
 
-    if (event.button() != 0) {
+    if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
       return false;
     }
 

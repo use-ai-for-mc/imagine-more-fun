@@ -5,6 +5,7 @@ import com.chenweikeng.imf.nra.wizard.layout.RenderBlock;
 import com.chenweikeng.imf.nra.wizard.layout.RowBlock;
 import com.chenweikeng.imf.nra.wizard.layout.TextBlock;
 import com.chenweikeng.imf.nra.wizard.layout.VerticalAlignment;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
@@ -185,7 +186,7 @@ public class WizardScreen extends Screen {
 
   @Override
   public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-    if (mouseButtonEvent.button() == 0 && currentPage != null) {
+    if (mouseButtonEvent.button() == InputConstants.MOUSE_BUTTON_LEFT && currentPage != null) {
       int mouseX = (int) mouseButtonEvent.x();
       int mouseY = (int) mouseButtonEvent.y();
 

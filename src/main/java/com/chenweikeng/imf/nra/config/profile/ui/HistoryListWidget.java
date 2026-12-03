@@ -3,6 +3,7 @@ package com.chenweikeng.imf.nra.config.profile.ui;
 import com.chenweikeng.imf.nra.config.profile.ConfigDiffSummary;
 import com.chenweikeng.imf.nra.config.profile.HistoryEntry;
 import com.chenweikeng.imf.nra.config.profile.HistoryManager;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -131,7 +132,7 @@ public class HistoryListWidget extends ObjectSelectionList<HistoryListWidget.Ent
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-      if (event.button() != 0) {
+      if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
         return super.mouseClicked(event, doubleClick);
       }
 

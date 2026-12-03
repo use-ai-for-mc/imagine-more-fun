@@ -3,6 +3,7 @@ package com.chenweikeng.imf.nra.config.profile.ui;
 import com.chenweikeng.imf.nra.config.profile.BuiltInProfiles;
 import com.chenweikeng.imf.nra.config.profile.ProfileManager;
 import com.chenweikeng.imf.nra.config.profile.StoredProfile;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
@@ -218,7 +219,7 @@ public class ProfileListWidget extends ObjectSelectionList<ProfileListWidget.Ent
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-      if (event.button() != 0) {
+      if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
         return super.mouseClicked(event, doubleClick);
       }
 
