@@ -44,7 +44,7 @@ SOURCE_JAR="${PROJECT_DIR}/build/libs/${JAR_NAME}"
 TARGET_JAR="${TARGET_DIR}/${JAR_NAME}"
 
 # After first run, ImfMigration moves the native helpers into the selected game
-# directory. Clear only that instance's cache so deployment to the 26.3 test
+# directory. Clear only that instance's cache so deployment to the 26.2 test
 # instance cannot disturb a running or retained older instance.
 TARGET_NATIVE_CACHE_DIR="${TARGET_GAME_DIR}/config/imaginemorefun/native"
 

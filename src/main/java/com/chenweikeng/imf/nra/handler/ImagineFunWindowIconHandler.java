@@ -2,18 +2,19 @@ package com.chenweikeng.imf.nra.handler;
 
 import com.chenweikeng.imf.nra.NotRidingAlertClient;
 import com.mojang.blaze3d.platform.IconSet;
+import com.mojang.blaze3d.platform.MacosUtil;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.util.Locale;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
-import org.lwjgl.sdl.SDLError;
-import org.lwjgl.sdl.SDLPixels;
-import org.lwjgl.sdl.SDLSurface;
-import org.lwjgl.sdl.SDLVideo;
-import org.lwjgl.sdl.SDL_Surface;
+import org.lwjgl.glfw.GLFW;
+import org.lwjgl.glfw.GLFWImage;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.MemoryUtil;
 
 /** Applies the ImagineFun logo to the macOS Dock or Windows taskbar while connected. */
 public final class ImagineFunWindowIconHandler {
@@ -45,7 +46,7 @@ public final class ImagineFunWindowIconHandler {
     try {
       IconSet iconSet =
           SharedConstants.getCurrentVersion().stable() ? IconSet.RELEASE : IconSet.SNAPSHOT;
-      client.getWindow().setIcon(client.getVanillaPackResources().fullResources(), iconSet);
+      client.getWindow().setIcon(client.getVanillaPackResources(), iconSet);
       applied = false;
       NotRidingAlertClient.LOGGER.info("Restored the Minecraft application icon");
     } catch (Exception error) {
@@ -76,7 +77,8 @@ public final class ImagineFunWindowIconHandler {
 
     try {
       switch (OS) {
-        case MAC, WINDOWS -> applySdlIcon(client);
+        case MAC -> MacosUtil.loadIcon(ImagineFunWindowIconHandler::openIcon);
+        case WINDOWS -> applyWindows(client);
         case OTHER -> {
           return;
         }
@@ -88,25 +90,21 @@ public final class ImagineFunWindowIconHandler {
     }
   }
 
-  private static void applySdlIcon(Minecraft client) throws IOException {
+  private static void applyWindows(Minecraft client) throws IOException {
     try (InputStream input = openIcon();
-        NativeImage image = NativeImage.read(input)) {
-      SDL_Surface surface =
-          SDLSurface.SDL_CreateSurfaceFrom(
-              image.getWidth(),
-              image.getHeight(),
-              SDLPixels.SDL_PIXELFORMAT_ABGR8888,
-              image.getPixelBytes(),
-              image.getWidth() * 4);
-      if (surface == null) {
-        throw new IOException("Failed to create SDL icon surface: " + SDLError.SDL_GetError());
-      }
+        NativeImage image = NativeImage.read(input);
+        MemoryStack stack = MemoryStack.stackPush()) {
+      ByteBuffer pixels = MemoryUtil.memAlloc(image.getWidth() * image.getHeight() * 4);
       try {
-        if (!SDLVideo.SDL_SetWindowIcon(client.getWindow().handle(), surface)) {
-          throw new IOException("Failed to set SDL window icon: " + SDLError.SDL_GetError());
-        }
+        pixels.asIntBuffer().put(image.getPixelsABGR());
+        GLFWImage.Buffer icons = GLFWImage.malloc(1, stack);
+        icons.position(0);
+        icons.width(image.getWidth());
+        icons.height(image.getHeight());
+        icons.pixels(pixels);
+        GLFW.glfwSetWindowIcon(client.getWindow().handle(), icons.position(0));
       } finally {
-        SDLSurface.SDL_DestroySurface(surface);
+        MemoryUtil.memFree(pixels);
       }
     }
   }

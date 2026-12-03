@@ -80,7 +80,7 @@ JUnit covers dust color/scale matching, the historical trophy sample, head-radiu
 stable nearest-entity selection for the single beam, Interaction origin pairing, the observed Yoda exclamation-mark
 item fingerprint, NPC pairing height, PIM's eight
 boss-bar direction symbols and HUD edge anchors, and the observed distance format and
-color, inherited/split styles, rejection of counts/progress without distance, and exclusion of PIM's local bar. Compilation checks the Minecraft 26.3 API adaptation.
+color, inherited/split styles, rejection of counts/progress without distance, and exclusion of PIM's local bar. Compilation checks the Minecraft 26.2 API adaptation.
 Live ImagineFun validation still needs a fully restarted client with the built artifact: check a
 quest prop's outline and red/blue beam, an NPC exclamation-mark beam, visibility through walls and with minimal particles, and
 cleanup on collecting it, ending the event, disconnecting, or disabling NRA. Build success does

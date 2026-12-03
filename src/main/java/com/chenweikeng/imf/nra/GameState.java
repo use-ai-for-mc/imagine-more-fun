@@ -50,7 +50,7 @@ public class GameState {
     this.automaticallyReleasedCursor = released;
   }
 
-  /** Suppress pause-on-focus-loss until this tick, giving SDL time to process window focus. */
+  /** Suppress pause-on-focus-loss until this tick, giving GLFW time to process window focus. */
   public void setWindowRestoreGrace(int ticks) {
     this.windowRestoreGraceUntilTick = absoluteTickCounter + ticks;
   }

@@ -8,12 +8,12 @@ import net.minecraft.world.clock.ClockNetworkState;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.clock.WorldClocks;
 
-/** Accesses the clock-backed client day time. */
+/** Accesses the 26.2 clock-backed client day time. */
 final class ClientDayTime {
   private ClientDayTime() {}
 
   static long get(ClientLevel level) {
-    return level.clockManager().getInstance(overworldClock(level)).totalTicks();
+    return level.clockManager().getTotalTicks(overworldClock(level));
   }
 
   static void set(ClientLevel level, long ticks) {

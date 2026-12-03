@@ -25,11 +25,11 @@
 		"imf.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~26.2",
 		"java": ">=25",
-		"fabric-api": ">=0.167.0+26.3",
-		"cloth-config": ">=26.3.161"
+		"fabric-api": ">=0.157.0+26.2",
+		"cloth-config": ">=26.2.155"
 	},
 	"breaks": {
 		"not-riding-alert": "*",
@@ -39,6 +39,6 @@
 	"suggests": {
 		"monkeycraft": "*",
 		"imaginefunutils": ">=0.0.9",
-		"smoothcoasters": ">=26.3-v1"
+		"smoothcoasters": ">=26.2-v1"
 	}
 }

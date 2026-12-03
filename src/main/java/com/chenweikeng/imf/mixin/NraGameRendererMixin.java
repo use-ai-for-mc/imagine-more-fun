@@ -1,6 +1,7 @@
 package com.chenweikeng.imf.mixin;
 
 import com.chenweikeng.imf.nra.report.ui.RideReportScreen;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public class NraGameRendererMixin {
   @Inject(method = "render", at = @At("TAIL"))
-  private void imf$onPostRender(CallbackInfo ci) {
+  private void imf$onPostRender(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
     RideReportScreen.executePendingCapture();
   }
 }

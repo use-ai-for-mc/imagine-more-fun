@@ -31,7 +31,6 @@ public class NraEntityRendererHideMixin {
       double camX,
       double camY,
       double camZ,
-      float partialTicks,
       CallbackInfoReturnable<Boolean> cir) {
     if (QuestCollectibleGlow.isMarked(entity)) {
       cir.setReturnValue(true);

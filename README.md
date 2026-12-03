@@ -4,7 +4,7 @@ A quality-of-life mod for the **ImagineFun** Minecraft server. It adds a ride tr
 
 Every feature only activates while you are connected to an `*.imaginefun.net` server. On any other server, or in single-player, the mod stays dormant.
 
-**Current release:** [ImagineMoreFun 3.4.3](https://github.com/use-ai-for-mc/imagine-more-fun/releases/tag/v3.4.3) for Minecraft 26.2. The current development branch targets Minecraft 26.3.
+**Current release:** [ImagineMoreFun 3.4.3](https://github.com/use-ai-for-mc/imagine-more-fun/releases/tag/v3.4.3) for Minecraft 26.2
 
 > **Replaces Not Riding Alert, Pim!, and SkinCache**
 >
@@ -15,24 +15,24 @@ Every feature only activates while you are connected to an `*.imaginefun.net` se
 
 ## Installation
 
-1. Install Minecraft 26.3 with Fabric Loader 0.20.1 or newer.
+1. Install Minecraft 26.2 with Fabric Loader 0.19.3 or newer.
 2. Add Fabric API and Cloth Config using the compatible versions listed below.
-3. Download an `imaginemorefun` JAR matching your Minecraft version and place it in the instance's `mods` folder.
+3. Download `imaginemorefun-3.4.3.jar` and place it in the instance's `mods` folder.
 4. Remove any standalone Not Riding Alert, Pim!, or SkinCache jars, then fully restart Minecraft.
 
 ## Requirements
 
-- Minecraft **26.3**
+- Minecraft **26.2**
 - Java **25** or newer
-- Fabric Loader **0.20.1** or newer
-- Fabric API **0.167.0+26.3** or newer
-- Cloth Config **26.3.161** or newer
+- Fabric Loader **0.19.3** or newer
+- Fabric API **0.157.0+26.2** or newer
+- Cloth Config **26.2.155** or newer
 
 ### Optional integrations
 
 - **ImagineFunUtils 0.0.9 or newer** — recommended for automatic server-backed ride-count synchronization; a manual `/ridestats` lookup remains authoritative.
 - **Mod Menu** — exposes ImagineMoreFun's configuration screen through the standard mod list.
-- **SmoothCoasters 26.3-v1 or newer** — enables the live coaster-camera tilt integration.
+- **SmoothCoasters 26.2-v1 or newer** — enables the live coaster-camera tilt integration.
 - **MonkeyCraft** — enables MonkeyCraft-aware autograb and waiting-state helpers.
 
 ## Features
