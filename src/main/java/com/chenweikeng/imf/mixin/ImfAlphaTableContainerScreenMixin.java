@@ -2,6 +2,7 @@ package com.chenweikeng.imf.mixin;
 
 import com.chenweikeng.imf.alphatable.AlphaTableRenderer;
 import com.chenweikeng.imf.pim.pinpack.PinPackOverlayRenderer;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -47,7 +48,7 @@ public class ImfAlphaTableContainerScreenMixin {
   @Inject(at = @At("HEAD"), method = "mouseClicked", require = 1, cancellable = true)
   public void imf$handleAlphaTableLinkClick(
       MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
-    if (event.button() == 0) {
+    if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
       Screen screen = (Screen) (Object) this;
       if (AlphaTableRenderer.handleClick(event.x(), event.y(), screen)
           || PinPackOverlayRenderer.handleClick(event.x(), event.y(), screen)) {

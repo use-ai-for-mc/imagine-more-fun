@@ -4,6 +4,7 @@ import com.chenweikeng.imf.nra.config.profile.ui.ButtonRenderer;
 import com.chenweikeng.imf.nra.report.DailyReport;
 import com.chenweikeng.imf.nra.report.DailyRideSnapshot;
 import com.chenweikeng.imf.nra.session.SessionTracker;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
@@ -143,7 +144,7 @@ public class RideReportListWidget extends ObjectSelectionList<RideReportListWidg
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-      if (event.button() != 0) {
+      if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
         return super.mouseClicked(event, doubleClick);
       }
 

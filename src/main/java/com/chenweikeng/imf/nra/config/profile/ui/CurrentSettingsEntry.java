@@ -3,6 +3,7 @@ package com.chenweikeng.imf.nra.config.profile.ui;
 import com.chenweikeng.imf.nra.config.ModConfig;
 import com.chenweikeng.imf.nra.config.profile.ProfileManager;
 import com.chenweikeng.imf.nra.config.profile.StoredProfile;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -105,7 +106,7 @@ public class CurrentSettingsEntry {
   }
 
   public boolean mouseClicked(MouseButtonEvent event) {
-    if (event.button() != 0) {
+    if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
       return false;
     }
 

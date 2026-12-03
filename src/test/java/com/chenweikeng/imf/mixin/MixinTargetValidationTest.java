@@ -18,10 +18,14 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /** Verifies mixin selectors against the exact Minecraft classes on the test runtime classpath. */
@@ -144,13 +148,16 @@ class MixinTargetValidationTest {
       validateAccessorOrInvoker(mixinName, method, targetClass, failures);
       for (AnnotationNode annotation : annotations(method)) {
         if (isInjectionAnnotation(annotation)) {
+          List<MethodNode> matchedTargets = new ArrayList<>();
           for (String selector : stringValues(annotation, "method")) {
-            validateMethodSelector(mixinName, selector, targetClass, failures);
+            List<MethodNode> selectorMatches =
+                validateMethodSelector(mixinName, selector, targetClass, failures);
+            matchedTargets.addAll(selectorMatches);
             if (INJECT_DESC.equals(annotation.desc)) {
               validateInjectHandler(mixinName, method, selector, targetClass, failures);
             }
           }
-          validateAtTargets(mixinName, annotation, failures);
+          validateAtTargets(mixinName, annotation, matchedTargets, failures);
         }
       }
     }
@@ -187,7 +194,7 @@ class MixinTargetValidationTest {
     }
   }
 
-  private void validateMethodSelector(
+  private List<MethodNode> validateMethodSelector(
       String mixinName, String selector, ClassNode targetClass, List<String> failures) {
     int descriptorStart = selector.indexOf('(');
     String methodName = descriptorStart >= 0 ? selector.substring(0, descriptorStart) : selector;
@@ -196,7 +203,8 @@ class MixinTargetValidationTest {
       methodName = methodName.substring(ownerEnd + 1);
     }
     String descriptor = descriptorStart >= 0 ? selector.substring(descriptorStart) : null;
-    if (findMethod(targetClass, methodName, descriptor) == null) {
+    List<MethodNode> matches = findMethods(targetClass, methodName, descriptor);
+    if (matches.isEmpty()) {
       failures.add(
           mixinName
               + " injects missing method "
@@ -204,7 +212,20 @@ class MixinTargetValidationTest {
               + "#"
               + methodName
               + (descriptor == null ? "" : descriptor));
+    } else if (descriptor == null && matches.size() > 1) {
+      List<String> overloads = matches.stream().map(m -> m.name + m.desc).toList();
+      failures.add(
+          mixinName
+              + " uses ambiguous descriptor-less selector '"
+              + selector
+              + "' on "
+              + targetClass.name.replace('/', '.')
+              + " matching "
+              + matches.size()
+              + " overloads: "
+              + overloads);
     }
+    return matches;
   }
 
   private void validateInjectHandler(
@@ -215,6 +236,10 @@ class MixinTargetValidationTest {
       List<String> failures) {
     int descriptorStart = selector.indexOf('(');
     String methodName = descriptorStart >= 0 ? selector.substring(0, descriptorStart) : selector;
+    int ownerEnd = methodName.lastIndexOf(';');
+    if (ownerEnd >= 0) {
+      methodName = methodName.substring(ownerEnd + 1);
+    }
     String descriptor = descriptorStart >= 0 ? selector.substring(descriptorStart) : null;
     List<MethodNode> candidates = findMethods(targetClass, methodName, descriptor);
     if (candidates.isEmpty()) {
@@ -237,40 +262,48 @@ class MixinTargetValidationTest {
       return;
     }
 
+    boolean handlerStatic = (handler.access & Opcodes.ACC_STATIC) != 0;
+    boolean handlerUsesCir =
+        handlerArguments[callbackIndex]
+            .getClassName()
+            .equals("org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable");
+
     for (MethodNode candidate : candidates) {
       Type[] targetArguments = Type.getArgumentTypes(candidate.desc);
+      boolean targetStatic = (candidate.access & Opcodes.ACC_STATIC) != 0;
+      boolean staticCompatible = targetStatic == handlerStatic;
       boolean targetArgumentsCompatible =
           callbackIndex == 0
               || (callbackIndex == targetArguments.length
                   && Arrays.equals(
                       Arrays.copyOf(handlerArguments, callbackIndex), targetArguments));
-      boolean callbackCompatible =
-          Type.getReturnType(candidate.desc).equals(Type.VOID_TYPE)
-              || handlerArguments[callbackIndex]
-                  .getClassName()
-                  .equals("org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable");
-      if (targetArgumentsCompatible && callbackCompatible) {
-        return;
+      boolean targetIsVoid = Type.getReturnType(candidate.desc).equals(Type.VOID_TYPE);
+      boolean callbackCompatible = targetIsVoid ? !handlerUsesCir : handlerUsesCir;
+      if (!staticCompatible || !targetArgumentsCompatible || !callbackCompatible) {
+        failures.add(
+            mixinName
+                + " has incompatible @Inject handler "
+                + handler.name
+                + handler.desc
+                + " for "
+                + targetClass.name.replace('/', '.')
+                + "#"
+                + candidate.name
+                + candidate.desc);
       }
     }
-
-    failures.add(
-        mixinName
-            + " has incompatible @Inject handler "
-            + handler.name
-            + handler.desc
-            + " for "
-            + targetClass.name.replace('/', '.')
-            + "#"
-            + selector);
   }
 
   private void validateAtTargets(
-      String mixinName, AnnotationNode injectionAnnotation, List<String> failures) {
+      String mixinName,
+      AnnotationNode injectionAnnotation,
+      List<MethodNode> matchedTargets,
+      List<String> failures) {
     for (AnnotationNode at : annotationValues(injectionAnnotation, "at")) {
       if (!AT_DESC.equals(at.desc)) {
         continue;
       }
+      String atValue = stringValue(at, "value");
       String target = stringValue(at, "target");
       if (target.isEmpty() || target.charAt(0) != 'L') {
         continue;
@@ -287,6 +320,7 @@ class MixinTargetValidationTest {
         continue;
       }
 
+      Integer ordinal = intValue(at, "ordinal");
       int methodDescriptorStart = member.indexOf('(');
       if (methodDescriptorStart >= 0) {
         String methodName = member.substring(0, methodDescriptorStart);
@@ -298,6 +332,25 @@ class MixinTargetValidationTest {
                   + owner.replace('/', '.')
                   + "#"
                   + member);
+          continue;
+        }
+        if ("INVOKE".equals(atValue)) {
+          for (MethodNode targetMethod : matchedTargets) {
+            int hits = countMethodInvocations(targetMethod, owner, methodName, descriptor);
+            if (hits == 0 || (ordinal != null && ordinal >= hits)) {
+              failures.add(
+                  mixinName
+                      + " has @At(INVOKE, target=\""
+                      + target
+                      + "\""
+                      + (ordinal != null ? ", ordinal=" + ordinal : "")
+                      + ") with "
+                      + hits
+                      + " bytecode hits in "
+                      + targetMethod.name
+                      + targetMethod.desc);
+            }
+          }
         }
       } else {
         int fieldDescriptorStart = member.indexOf(':');
@@ -311,10 +364,62 @@ class MixinTargetValidationTest {
                     + owner.replace('/', '.')
                     + "#"
                     + member);
+            continue;
+          }
+          if ("FIELD".equals(atValue)) {
+            for (MethodNode targetMethod : matchedTargets) {
+              int hits = countFieldAccesses(targetMethod, owner, fieldName, descriptor);
+              if (hits == 0 || (ordinal != null && ordinal >= hits)) {
+                failures.add(
+                    mixinName
+                        + " has @At(FIELD, target=\""
+                        + target
+                        + "\""
+                        + (ordinal != null ? ", ordinal=" + ordinal : "")
+                        + ") with "
+                        + hits
+                        + " bytecode hits in "
+                        + targetMethod.name
+                        + targetMethod.desc);
+              }
+            }
           }
         }
       }
     }
+  }
+
+  private static int countMethodInvocations(
+      MethodNode method, String owner, String name, String desc) {
+    if (method.instructions == null) {
+      return 0;
+    }
+    int hits = 0;
+    for (AbstractInsnNode insn : method.instructions) {
+      if (insn instanceof MethodInsnNode call
+          && call.owner.equals(owner)
+          && call.name.equals(name)
+          && call.desc.equals(desc)) {
+        hits++;
+      }
+    }
+    return hits;
+  }
+
+  private static int countFieldAccesses(MethodNode method, String owner, String name, String desc) {
+    if (method.instructions == null) {
+      return 0;
+    }
+    int hits = 0;
+    for (AbstractInsnNode insn : method.instructions) {
+      if (insn instanceof FieldInsnNode access
+          && access.owner.equals(owner)
+          && access.name.equals(name)
+          && access.desc.equals(desc)) {
+        hits++;
+      }
+    }
+    return hits;
   }
 
   private MethodNode findMethod(ClassNode type, String name, String descriptor) {
@@ -360,7 +465,7 @@ class MixinTargetValidationTest {
         return null;
       }
       ClassNode node = new ClassNode();
-      new ClassReader(stream).accept(node, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG);
+      new ClassReader(stream).accept(node, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
       classCache.put(internalName, node);
       return node;
     } catch (IOException e) {
@@ -471,5 +576,14 @@ class MixinTargetValidationTest {
       }
     }
     return false;
+  }
+
+  private static Integer intValue(AnnotationNode annotation, String key) {
+    for (Object value : values(annotation, key)) {
+      if (value instanceof Integer integer) {
+        return integer;
+      }
+    }
+    return null;
   }
 }
