@@ -22,7 +22,9 @@ public abstract class ImfInventoryScreenMixin extends AbstractContainerScreen<In
     super(null, null, null);
   }
 
-  @Inject(at = @At("TAIL"), method = "extractRenderState")
+  @Inject(
+      at = @At("TAIL"),
+      method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V")
   public void imf$renderPinPackOverlay(
       GuiGraphicsExtractor guiGraphics,
       int mouseX,

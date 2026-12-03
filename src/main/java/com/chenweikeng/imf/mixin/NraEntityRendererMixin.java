@@ -14,7 +14,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EntityRenderer.class)
 public class NraEntityRendererMixin {
-  @Inject(at = @At("HEAD"), method = "submitNameDisplay", cancellable = true)
+  @Inject(
+      at = @At("HEAD"),
+      method =
+          "submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
+      cancellable = true)
   private void imf$onSubmitNameTag(
       EntityRenderState entityRenderState,
       PoseStack poseStack,
