@@ -1,13 +1,11 @@
 package com.chenweikeng.imf.nra.wizard;
 
 import com.chenweikeng.imf.nra.config.AudioBoostReminderMode;
-import com.chenweikeng.imf.nra.config.ClosedCaptionMode;
 import com.chenweikeng.imf.nra.config.CursorReleaseTiming;
 import com.chenweikeng.imf.nra.config.FullbrightMode;
 import com.chenweikeng.imf.nra.config.MaxGoal;
 import com.chenweikeng.imf.nra.config.ModConfig;
 import com.chenweikeng.imf.nra.config.SortingRules;
-import com.chenweikeng.imf.nra.config.StrategyHudRendererVersion;
 import com.chenweikeng.imf.nra.config.TrackerDisplayMode;
 import com.chenweikeng.imf.nra.config.WindowMinimizeTiming;
 import java.util.Set;
@@ -136,15 +134,6 @@ public class WizardActionHandler {
           // Invalid mode
         }
       }
-      case "closedCaptionMode" -> {
-        try {
-          ModConfig.currentSetting.closedCaptionMode = ClosedCaptionMode.valueOf(value);
-          ModConfig.save();
-          needsRefresh = true;
-        } catch (IllegalArgumentException e) {
-          // Invalid mode
-        }
-      }
       case "cursorReleaseTiming" -> {
         try {
           ModConfig.currentSetting.cursorReleaseTiming = CursorReleaseTiming.valueOf(value);
@@ -236,16 +225,6 @@ public class WizardActionHandler {
           needsRefresh = true;
         } catch (NumberFormatException e) {
           // Invalid number
-        }
-      }
-      case "strategyHudRendererVersion" -> {
-        try {
-          ModConfig.currentSetting.strategyHudRendererVersion =
-              StrategyHudRendererVersion.valueOf(value);
-          ModConfig.save();
-          needsRefresh = true;
-        } catch (IllegalArgumentException e) {
-          // Invalid version
         }
       }
       case "strategyHubUseTotalHours" -> {

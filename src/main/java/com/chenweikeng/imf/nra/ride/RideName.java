@@ -51,6 +51,7 @@ public enum RideName {
   STORYBOOK_LAND_CANAL_BOATS("Storybook Land Canal Boats", "storybook", 303, "Fantasyland"),
   THE_MANY_ADVENTURES_OF_WINNIE_THE_POOH(
       "The Many Adventures of Winnie the Pooh", "pooh", 200, "Critter Country"),
+  TIANAS_BAYOU_ADVENTURE("Tiana's Bayou Adventure", "tiana", 485, "Critter Country"),
   TOM_SAWYER_ISLAND_RAFTS(
       "Tom Sawyer Island Rafts",
       "Rafts to Pirate's Lair on Tom Sawyer Island",
@@ -108,7 +109,7 @@ public enum RideName {
   HYPERSPACE_MOUNTAIN("Hyperspace Mountain", "hyperspace", 180, "Tomorrowland"),
 
   // Unknown ride (for rides not in the enum)
-  UNKNOWN("Unknown", "unknown", 99999, null);
+  UNKNOWN("Unknown", "unknown", 0, null);
 
   private final String matchName;
   private final String displayName;
@@ -158,6 +159,7 @@ public enum RideName {
     registerApiId("rotr", STAR_WARS_RISE_OF_THE_RESISTANCE);
     registerApiId("storybook", STORYBOOK_LAND_CANAL_BOATS);
     registerApiId("pooh", THE_MANY_ADVENTURES_OF_WINNIE_THE_POOH);
+    registerApiId("tianas", TIANAS_BAYOU_ADVENTURE);
     registerApiId("tomsawyerraft", TOM_SAWYER_ISLAND_RAFTS);
 
     registerApiId("goldenzephyr", GOLDEN_ZEPHYR);
@@ -211,9 +213,14 @@ public enum RideName {
     return shortName;
   }
 
-  /** Gets the ride time in seconds. */
+  /** Gets the ride time in seconds, or 0 if unknown. */
   public int getRideTime() {
     return rideTime;
+  }
+
+  /** Whether this ride has a real known duration (false for UNKNOWN or placeholder values). */
+  public boolean hasKnownRideTime() {
+    return this != UNKNOWN && rideTime > 0 && rideTime < 99999;
   }
 
   /** Gets the land this ride belongs to (e.g. "Fantasyland"), or null if none. */

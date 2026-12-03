@@ -91,7 +91,7 @@ public class HibernationHandler {
   }
 
   private void onRideStart(RideName ride, boolean hibernationEnabled) {
-    if (ride == RideName.DAVY_CROCKETTS_EXPLORER_CANOES || ride == RideName.UNKNOWN) {
+    if (ride == RideName.DAVY_CROCKETTS_EXPLORER_CANOES || !ride.hasKnownRideTime()) {
       wasHibernationEligibleRide = false;
       return;
     }
@@ -157,7 +157,7 @@ public class HibernationHandler {
 
   private void maybeRescheduleCompletionNotification(RideName ride) {
     Integer remainingSeconds = CurrentRideHolder.remainingSeconds();
-    if (remainingSeconds == null || ride.getRideTime() >= 99999) {
+    if (remainingSeconds == null || !ride.hasKnownRideTime()) {
       return;
     }
 

@@ -25,6 +25,7 @@ public class Page7SessionExtras extends WizardPage {
           RideName.RADIATOR_SPRINGS_RACERS,
           RideName.RED_CAR_TROLLEY,
           RideName.SPLASH_MOUNTAIN,
+          RideName.TIANAS_BAYOU_ADVENTURE,
           RideName.TOM_SAWYER_ISLAND_RAFTS);
 
   public Page7SessionExtras() {

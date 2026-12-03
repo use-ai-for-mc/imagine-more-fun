@@ -2,9 +2,7 @@ package com.chenweikeng.imf.mixin;
 
 import com.chenweikeng.imf.nra.NotRidingAlertClient;
 import com.chenweikeng.imf.nra.audio.OpenAudioMcService;
-import com.chenweikeng.imf.nra.config.ClosedCaptionMode;
 import com.chenweikeng.imf.nra.config.ModConfig;
-import com.chenweikeng.imf.nra.handler.ClosedCaptionHolder;
 import com.chenweikeng.imf.nra.handler.HibernationHandler;
 import com.chenweikeng.imf.nra.handler.ReminderHandler;
 import com.chenweikeng.imf.nra.ride.LastRideHolder;
@@ -13,16 +11,11 @@ import com.chenweikeng.imf.nra.ride.RideName;
 import com.chenweikeng.imf.nra.session.SessionTracker;
 import com.chenweikeng.imf.pim.PimClient;
 import com.chenweikeng.imf.pim.hoarder.PinHoarderHelper;
-import java.awt.Color;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.multiplayer.chat.ChatListener;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -33,7 +26,6 @@ public class NraChatListenerMixin {
   private static final String RIDE_OVERVIEW_MARKER = "<<-----------| Ride Overview |----------->>";
   private static final String ATTRACTION_OVERVIEW_MARKER =
       "<<-----------| Attraction Overview |----------->>";
-  private static final String CC_MARKER = "[CC]";
   private static final Pattern AUDIO_VOLUME_CHANGED =
       Pattern.compile("Your volume has been changed to (\\d{1,3})%");
 
@@ -52,18 +44,6 @@ public class NraChatListenerMixin {
           .onServerVolumeChanged(Integer.parseInt(volumeChanged.group(1)));
     }
 
-    if (msg.startsWith(CC_MARKER)) {
-      ClosedCaptionMode mode = ModConfig.currentSetting.closedCaptionMode;
-      if (mode == ClosedCaptionMode.HIDDEN) {
-        ci.cancel();
-        return;
-      }
-      if (mode != ClosedCaptionMode.NONE) {
-        imf$handleClosedCaption(message);
-        ci.cancel();
-        return;
-      }
-    }
     if (ModConfig.currentSetting.hideLovePotionMessages && msg.contains(": §d§o")) {
       ci.cancel();
       return;
@@ -142,71 +122,5 @@ public class NraChatListenerMixin {
     SessionTracker.getInstance().onRideCompleted(lastRide);
 
     HibernationHandler.getInstance().cancelPendingCancellation();
-  }
-
-  private void imf$handleClosedCaption(Component message) {
-    List<Component> parts = message.toFlatList(Style.EMPTY);
-
-    int separatorIndex = -1;
-    for (int i = 0; i < parts.size(); i++) {
-      Component part = parts.get(i);
-      if (part.getString().equals(" ") && part.getStyle().isEmpty()) {
-        separatorIndex = i;
-        break;
-      }
-    }
-
-    if (separatorIndex < 0 || separatorIndex >= parts.size() - 1) {
-      return;
-    }
-
-    int startIndex = separatorIndex + 1;
-
-    Component firstPart = parts.get(startIndex);
-    TextColor firstColor = firstPart.getStyle().getColor();
-    if (firstPart.getString().equals(": ")
-        && firstColor != null
-        && firstColor.getValue() == 0xFFFFFF) {
-      startIndex++;
-    }
-
-    if (startIndex >= parts.size()) {
-      return;
-    }
-
-    StringBuilder contentBuilder = new StringBuilder();
-    for (int i = startIndex; i < parts.size(); i++) {
-      contentBuilder.append(parts.get(i).getString());
-    }
-    String contentText = contentBuilder.toString();
-
-    String announcerName = null;
-    int colonIndex = contentText.indexOf(": ");
-    if (colonIndex > 0) {
-      announcerName = contentText.substring(0, colonIndex).trim();
-    }
-
-    MutableComponent overlayComponent = Component.empty();
-
-    boolean shouldRecolor =
-        ModConfig.currentSetting.closedCaptionMode == ClosedCaptionMode.RECOLORED
-            && announcerName != null
-            && !announcerName.equals("immediately seeing");
-
-    TextColor textColor = null;
-    if (shouldRecolor) {
-      Color announcerColor = ClosedCaptionHolder.getInstance().colorFromName(announcerName);
-      textColor = TextColor.fromRgb(announcerColor.getRGB() & 0xFFFFFF);
-    }
-
-    for (int i = startIndex; i < parts.size(); i++) {
-      Component part = parts.get(i).copy();
-      if (textColor != null) {
-        part = part.copy().withStyle(part.getStyle().withColor(textColor));
-      }
-      overlayComponent.append(part);
-    }
-
-    ClosedCaptionHolder.getInstance().setCaption(overlayComponent);
   }
 }

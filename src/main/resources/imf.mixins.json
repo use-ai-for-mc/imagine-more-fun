@@ -8,7 +8,6 @@
 		"CanoeGuiSetOverlayMessageMixin",
 		"ImfAlphaTableContainerScreenMixin",
 		"ImfArmorStandCollectibleOutlineMixin",
-		"ImfDailyObjectivesScreenMixin",
 		"ImfInventoryScreenMixin",
 		"ImfQuestCollectibleGlowMixin",
 		"ImfQuestNightMixin",

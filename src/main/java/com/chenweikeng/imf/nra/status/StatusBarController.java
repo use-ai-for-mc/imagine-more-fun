@@ -12,9 +12,8 @@ import org.slf4j.LoggerFactory;
 /**
  * Drives the native status helper (macOS menu bar / Windows tray) with the remaining ride time.
  * Runs unconditionally whenever the player is detected to be on a ride — independent of the
- * cursor-release / auto-minimize feature. Detection mirrors {@code
- * StrategyHudRendererDispatcher.render}: any of the in-ride scoreboard entry, or the autograb
- * region, counts as riding.
+ * cursor-release / auto-minimize feature. Detection mirrors {@code StrategyHudRenderer.render}: any
+ * of the in-ride scoreboard entry, or the autograb region, counts as riding.
  */
 public final class StatusBarController {
   private static final Logger LOGGER = LoggerFactory.getLogger("StatusBarController");

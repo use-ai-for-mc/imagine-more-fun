@@ -3,17 +3,13 @@ package com.chenweikeng.imf.nra;
 import com.chenweikeng.imf.nra.audio.OpenAudioMcService;
 import com.chenweikeng.imf.nra.compat.MonkeycraftCompat;
 import com.chenweikeng.imf.nra.config.ModConfig;
-import com.chenweikeng.imf.nra.config.RidePlanNudge;
 import com.chenweikeng.imf.nra.config.profile.HistoryManager;
 import com.chenweikeng.imf.nra.config.profile.ProfileCommandHandler;
 import com.chenweikeng.imf.nra.config.profile.ProfileManager;
 import com.chenweikeng.imf.nra.config.profile.ui.ProfileManagementScreen;
-import com.chenweikeng.imf.nra.dailyplan.DailyPlanHudRenderer;
-import com.chenweikeng.imf.nra.dailyplan.DailyPlanProgressTracker;
 import com.chenweikeng.imf.nra.handler.AdvanceNoticeHandler;
 import com.chenweikeng.imf.nra.handler.AutograbFailureHandler;
 import com.chenweikeng.imf.nra.handler.AutograbRegionRenderer;
-import com.chenweikeng.imf.nra.handler.ClosedCaptionHolder;
 import com.chenweikeng.imf.nra.handler.ConfigReminderHandler;
 import com.chenweikeng.imf.nra.handler.DayTimeHandler;
 import com.chenweikeng.imf.nra.handler.FireworkViewingHandler;
@@ -43,7 +39,7 @@ import com.chenweikeng.imf.nra.session.SessionTracker;
 import com.chenweikeng.imf.nra.showtime.ShowtimeCountdownController;
 import com.chenweikeng.imf.nra.showtime.ShowtimeCountdownHudRenderer;
 import com.chenweikeng.imf.nra.status.StatusBarController;
-import com.chenweikeng.imf.nra.strategy.StrategyHudRendererDispatcher;
+import com.chenweikeng.imf.nra.strategy.StrategyHudRenderer;
 import com.chenweikeng.imf.nra.tracker.FoodConsumptionTracker;
 import com.chenweikeng.imf.nra.tracker.OtherPlayerStatsTracker;
 import com.chenweikeng.imf.nra.tracker.PlayerMovementTracker;
@@ -90,7 +86,6 @@ public class NotRidingAlertClient implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
     ModConfig.load();
-    RidePlanNudge.applyFirstLaunch();
     ProfileManager.load();
     HistoryManager.load();
     DailyRideSnapshot.getInstance();
@@ -103,7 +98,6 @@ public class NotRidingAlertClient implements ClientModInitializer {
         (handler, sender, client) -> {
           ServerState.onJoin(client);
           ImagineFunWindowIconHandler.onJoin(client);
-          client.execute(RidePlanNudge::showMessageIfPending);
           if (ServerState.isImagineFunServer()) {
             RideStatsSourceCoordinator.onJoin(client);
             MonkeycraftCompat.init();
@@ -152,14 +146,7 @@ public class NotRidingAlertClient implements ClientModInitializer {
         Identifier.fromNamespaceAndPath(NotRidingAlertClient.MOD_ID, "before_chat");
     if (beforeChatId != null) {
       HudElementRegistry.attachElementBefore(
-          VanillaHudElements.CHAT, beforeChatId, StrategyHudRendererDispatcher::render);
-    }
-
-    Identifier dailyPlanHudId =
-        Identifier.fromNamespaceAndPath(NotRidingAlertClient.MOD_ID, "daily_plan");
-    if (dailyPlanHudId != null) {
-      HudElementRegistry.attachElementBefore(
-          VanillaHudElements.CHAT, dailyPlanHudId, DailyPlanHudRenderer::render);
+          VanillaHudElements.CHAT, beforeChatId, StrategyHudRenderer::render);
     }
 
     Identifier sessionStatsId =
@@ -249,16 +236,14 @@ public class NotRidingAlertClient implements ClientModInitializer {
     advanceNoticeHandler.tick(client);
     reminderHandler.track(client, currentTick);
     SystemAttentionHandler.getInstance().tick(client);
-    ClosedCaptionHolder.getInstance().tick();
 
     // ---- periodic checks ----
     RideCountManager.getInstance().checkAndSaveIfNeeded();
-    DailyPlanProgressTracker.getInstance().tick(client);
     SessionTracker.getInstance().checkAndSaveIfNeeded();
     RideReportNotifier.getInstance().tick();
     FoodConsumptionTracker.getInstance().tick();
     StatusBarController.getInstance().tick(client);
-    StrategyHudRendererDispatcher.update();
+    StrategyHudRenderer.update();
 
     tickCounter++;
     if (tickCounter >= Timing.ALERT_CHECK_INTERVAL) {
@@ -295,7 +280,6 @@ public class NotRidingAlertClient implements ClientModInitializer {
     QuestEdgeGlowRenderer.reset();
 
     // UI / cursor
-    ClosedCaptionHolder.getInstance().clear();
     cursorManager.reset();
 
     gameState.reset();

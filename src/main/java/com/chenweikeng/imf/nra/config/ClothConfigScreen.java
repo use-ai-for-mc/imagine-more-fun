@@ -14,7 +14,6 @@ import me.shedaniel.clothconfig2.api.AbstractConfigListEntry;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
-import me.shedaniel.clothconfig2.api.Requirement;
 import me.shedaniel.clothconfig2.impl.builders.DropdownMenuBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -219,7 +218,7 @@ public class ClothConfigScreen {
             .build());
   }
 
-  /** Screen cleanliness: dimming, brightness, captions, and the Hide HUD Elements group. */
+  /** Screen cleanliness: dimming, brightness, Hide HUD Elements, and visual indicators. */
   private static void addInterfaceCategory(
       ConfigBuilder builder, ConfigEntryBuilder entryBuilder, ConfigSetting profile) {
     ConfigCategory iface =
@@ -249,21 +248,6 @@ public class ClothConfigScreen {
                 mode ->
                     Component.translatable(
                         "config.not-riding-alert.fullbright." + mode.name().toLowerCase()))
-            .build());
-
-    iface.addEntry(
-        entryBuilder
-            .startEnumSelector(
-                Component.translatable("config.not-riding-alert.closedCaptionMode"),
-                ClosedCaptionMode.class,
-                profile.closedCaptionMode)
-            .setDefaultValue(ConfigDefaults.CLOSED_CAPTION_MODE)
-            .setTooltip(Component.translatable("config.not-riding-alert.closedCaptionMode.tooltip"))
-            .setSaveConsumer(newValue -> profile.closedCaptionMode = newValue)
-            .setEnumNameProvider(
-                mode ->
-                    Component.translatable(
-                        "config.not-riding-alert.closedCaptionMode." + mode.name().toLowerCase()))
             .build());
 
     List<AbstractConfigListEntry> hideHudGroup = new ArrayList<>();
@@ -360,6 +344,17 @@ public class ClothConfigScreen {
                 Component.translatable("config.not-riding-alert.showAutograbRegions.tooltip"))
             .setSaveConsumer(newValue -> profile.showAutograbRegions = newValue)
             .build());
+
+    iface.addEntry(
+        entryBuilder
+            .startBooleanToggle(
+                Component.translatable("config.not-riding-alert.showQuestRadarIndicator"),
+                profile.showQuestRadarIndicator)
+            .setDefaultValue(ConfigDefaults.SHOW_QUEST_RADAR_INDICATOR)
+            .setTooltip(
+                Component.translatable("config.not-riding-alert.showQuestRadarIndicator.tooltip"))
+            .setSaveConsumer(newValue -> profile.showQuestRadarIndicator = newValue)
+            .build());
   }
 
   /** Per-ride client modifications: Coaster Tilt and the Space Mountain group. */
@@ -410,7 +405,7 @@ public class ClothConfigScreen {
             .build());
   }
 
-  /** The ride HUD: mode switch, common settings, then Goals / Filters / Colors / Strategy Hub. */
+  /** The Strategy Hub HUD: common settings, then Goals / Filters / Colors / Strategy Hub. */
   private static void addTrackerCategory(
       ConfigBuilder builder,
       ConfigEntryBuilder entryBuilder,
@@ -420,24 +415,6 @@ public class ClothConfigScreen {
     ConfigCategory tracker =
         builder.getOrCreateCategory(
             Component.translatable("config.not-riding-alert.category.tracker"));
-
-    var rideHubEntry =
-        entryBuilder
-            .startEnumSelector(
-                Component.translatable("config.not-riding-alert.rideHubMode"),
-                RideHubMode.class,
-                profile.rideHubMode)
-            .setDefaultValue(ConfigDefaults.RIDE_HUB_MODE)
-            .setTooltip(Component.translatable("config.not-riding-alert.rideHubMode.tooltip"))
-            .setSaveConsumer(newValue -> profile.rideHubMode = newValue)
-            .setEnumNameProvider(
-                mode ->
-                    Component.translatable(
-                        "config.not-riding-alert.rideHubMode." + mode.name().toLowerCase()))
-            .build();
-    tracker.addEntry(rideHubEntry);
-
-    Requirement strategyHubOnly = Requirement.isValue(rideHubEntry, RideHubMode.STRATEGY_HUB);
 
     tracker.addEntry(
         entryBuilder
@@ -530,7 +507,6 @@ public class ClothConfigScreen {
                     profile.minRideTimeMinutes = newValue;
                   }
                 })
-            .setDisplayRequirement(strategyHubOnly)
             .build());
     filtersGroup.add(
         entryBuilder
@@ -543,8 +519,17 @@ public class ClothConfigScreen {
             .build());
     tracker.addEntry(group(entryBuilder, "config.not-riding-alert.group.filters", filtersGroup));
 
-    // Colors used by both hub modes; the strategy-only colors live in the Strategy Hub group.
     List<AbstractConfigListEntry> colorsGroup = new ArrayList<>();
+    colorsGroup.add(
+        entryBuilder
+            .startColorField(
+                Component.translatable("config.not-riding-alert.trackerNormalColor"),
+                TextColor.fromRgb(profile.trackerNormalColor & 0x00FFFFFF))
+            .setDefaultValue(TextColor.fromRgb(ConfigDefaults.TRACKER_NORMAL_COLOR & 0x00FFFFFF))
+            .setTooltip(
+                Component.translatable("config.not-riding-alert.trackerNormalColor.tooltip"))
+            .setSaveConsumer2(color -> profile.trackerNormalColor = color.getColor() | 0xFF000000)
+            .build());
     colorsGroup.add(
         entryBuilder
             .startColorField(
@@ -567,28 +552,30 @@ public class ClothConfigScreen {
                 Component.translatable("config.not-riding-alert.trackerRidingColor.tooltip"))
             .setSaveConsumer2(color -> profile.trackerRidingColor = color.getColor() | 0xFF000000)
             .build());
+    colorsGroup.add(
+        entryBuilder
+            .startColorField(
+                Component.translatable("config.not-riding-alert.trackerErrorColor"),
+                TextColor.fromRgb(profile.trackerErrorColor & 0x00FFFFFF))
+            .setDefaultValue(TextColor.fromRgb(ConfigDefaults.TRACKER_ERROR_COLOR & 0x00FFFFFF))
+            .setTooltip(Component.translatable("config.not-riding-alert.trackerErrorColor.tooltip"))
+            .setSaveConsumer(color -> profile.trackerErrorColor = color | 0xFF000000)
+            .build());
+    colorsGroup.add(
+        entryBuilder
+            .startColorField(
+                Component.translatable("config.not-riding-alert.trackerClosestRideColor"),
+                TextColor.fromRgb(profile.trackerClosestRideColor & 0x00FFFFFF))
+            .setDefaultValue(
+                TextColor.fromRgb(ConfigDefaults.TRACKER_CLOSEST_RIDE_COLOR & 0x00FFFFFF))
+            .setTooltip(
+                Component.translatable("config.not-riding-alert.trackerClosestRideColor.tooltip"))
+            .setSaveConsumer2(
+                color -> profile.trackerClosestRideColor = color.getColor() | 0xFF000000)
+            .build());
     tracker.addEntry(group(entryBuilder, "config.not-riding-alert.group.colors", colorsGroup));
 
-    // Everything below only matters in Strategy Hub mode; the whole group is gated together, so
-    // the individual entries no longer carry their own display requirement.
     List<AbstractConfigListEntry> strategyHubGroup = new ArrayList<>();
-    strategyHubGroup.add(
-        entryBuilder
-            .startEnumSelector(
-                Component.translatable("config.not-riding-alert.strategyHudRendererVersion"),
-                StrategyHudRendererVersion.class,
-                profile.strategyHudRendererVersion)
-            .setDefaultValue(ConfigDefaults.STRATEGY_HUD_RENDERER_VERSION)
-            .setTooltip(
-                Component.translatable(
-                    "config.not-riding-alert.strategyHudRendererVersion.tooltip"))
-            .setSaveConsumer(newValue -> profile.strategyHudRendererVersion = newValue)
-            .setEnumNameProvider(
-                version ->
-                    Component.translatable(
-                        "config.not-riding-alert.strategyHudRendererVersion."
-                            + version.name().toLowerCase()))
-            .build());
     strategyHubGroup.add(
         entryBuilder
             .startIntSlider(
@@ -626,25 +613,6 @@ public class ClothConfigScreen {
             .build());
     strategyHubGroup.add(
         entryBuilder
-            .startColorField(
-                Component.translatable("config.not-riding-alert.trackerNormalColor"),
-                TextColor.fromRgb(profile.trackerNormalColor & 0x00FFFFFF))
-            .setDefaultValue(TextColor.fromRgb(ConfigDefaults.TRACKER_NORMAL_COLOR & 0x00FFFFFF))
-            .setTooltip(
-                Component.translatable("config.not-riding-alert.trackerNormalColor.tooltip"))
-            .setSaveConsumer2(color -> profile.trackerNormalColor = color.getColor() | 0xFF000000)
-            .build());
-    strategyHubGroup.add(
-        entryBuilder
-            .startColorField(
-                Component.translatable("config.not-riding-alert.trackerErrorColor"),
-                TextColor.fromRgb(profile.trackerErrorColor & 0x00FFFFFF))
-            .setDefaultValue(TextColor.fromRgb(ConfigDefaults.TRACKER_ERROR_COLOR & 0x00FFFFFF))
-            .setTooltip(Component.translatable("config.not-riding-alert.trackerErrorColor.tooltip"))
-            .setSaveConsumer(color -> profile.trackerErrorColor = color | 0xFF000000)
-            .build());
-    strategyHubGroup.add(
-        entryBuilder
             .startEnumSelector(
                 Component.translatable("config.not-riding-alert.closestRideMode"),
                 ClosestRideMode.class,
@@ -657,26 +625,8 @@ public class ClothConfigScreen {
                     Component.translatable(
                         "config.not-riding-alert.closestRideMode." + mode.name().toLowerCase()))
             .build());
-    strategyHubGroup.add(
-        entryBuilder
-            .startColorField(
-                Component.translatable("config.not-riding-alert.trackerClosestRideColor"),
-                TextColor.fromRgb(profile.trackerClosestRideColor & 0x00FFFFFF))
-            .setDefaultValue(
-                TextColor.fromRgb(ConfigDefaults.TRACKER_CLOSEST_RIDE_COLOR & 0x00FFFFFF))
-            .setTooltip(
-                Component.translatable("config.not-riding-alert.trackerClosestRideColor.tooltip"))
-            .setSaveConsumer2(
-                color -> profile.trackerClosestRideColor = color.getColor() | 0xFF000000)
-            .build());
     tracker.addEntry(
-        entryBuilder
-            .startSubCategory(
-                Component.translatable("config.not-riding-alert.group.strategyHub"),
-                strategyHubGroup)
-            .setExpanded(true)
-            .setDisplayRequirement(strategyHubOnly)
-            .build());
+        group(entryBuilder, "config.not-riding-alert.group.strategyHub", strategyHubGroup));
   }
 
   /** One visibility toggle per ride. */

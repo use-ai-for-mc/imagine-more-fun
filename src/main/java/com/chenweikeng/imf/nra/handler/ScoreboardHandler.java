@@ -223,15 +223,14 @@ public class ScoreboardHandler {
         // has no fixed duration so an elapsed-based reading is meaningless.
         CurrentRideHolder.setElapsedSeconds(null);
       } else if (elapsed != null) {
-        int rideTimeSeconds = resolved.getRideTime();
-        if (rideTimeSeconds > 0) {
+        if (resolved.hasKnownRideTime()) {
+          int rideTimeSeconds = resolved.getRideTime();
           int percent = (int) Math.min(100L, Math.max(0L, (elapsed * 100L) / rideTimeSeconds));
           CurrentRideHolder.setCurrentProgressPercent(percent);
-          CurrentRideHolder.setElapsedSeconds(elapsed);
         } else {
           CurrentRideHolder.setCurrentProgressPercent(null);
-          CurrentRideHolder.setElapsedSeconds(null);
         }
+        CurrentRideHolder.setElapsedSeconds(elapsed);
       } else {
         CurrentRideHolder.setCurrentProgressPercent(null);
         CurrentRideHolder.setElapsedSeconds(null);

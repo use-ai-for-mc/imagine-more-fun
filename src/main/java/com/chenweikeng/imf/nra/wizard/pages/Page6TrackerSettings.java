@@ -3,20 +3,17 @@ package com.chenweikeng.imf.nra.wizard.pages;
 import com.chenweikeng.imf.nra.config.MaxGoal;
 import com.chenweikeng.imf.nra.config.ModConfig;
 import com.chenweikeng.imf.nra.config.SortingRules;
-import com.chenweikeng.imf.nra.config.StrategyHudRendererVersion;
 import com.chenweikeng.imf.nra.config.TrackerDisplayMode;
 import com.chenweikeng.imf.nra.strategy.RideGoal;
 import com.chenweikeng.imf.nra.strategy.StrategyCalculator;
 import com.chenweikeng.imf.nra.strategy.StrategyHudBase;
 import com.chenweikeng.imf.nra.wizard.WizardPage;
 import com.chenweikeng.imf.nra.wizard.layout.RenderBlock;
-import com.chenweikeng.imf.nra.wizard.layout.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 public class Page6TrackerSettings extends WizardPage {
 
@@ -38,8 +35,6 @@ public class Page6TrackerSettings extends WizardPage {
     boolean isTrackerVisible =
         ModConfig.currentSetting.trackerDisplayMode != TrackerDisplayMode.NEVER;
     if (isTrackerVisible) {
-      blocks.add(separator(20));
-      blocks.addAll(strategyRendererSectionBlocks());
       blocks.add(separator(20));
 
       List<RenderBlock> leftColumn = new ArrayList<>();
@@ -305,14 +300,6 @@ public class Page6TrackerSettings extends WizardPage {
     return text(content);
   }
 
-  private Component rendererLink(
-      String label, StrategyHudRendererVersion version, StrategyHudRendererVersion current) {
-    if (version == current) {
-      return colored(label, ChatFormatting.GREEN);
-    }
-    return link(label, "config:strategyHudRendererVersion:" + version.name());
-  }
-
   private <T extends Enum<T>> Component sortingOptionLink(
       String label, T mode, T current, String configKey) {
     if (mode == current) {
@@ -328,47 +315,5 @@ public class Page6TrackerSettings extends WizardPage {
   private Component isEnabledLink(boolean current, String configKey) {
     boolean newValue = !current;
     return link(newValue ? "Enable" : "Disable", "config:" + configKey + ":" + newValue);
-  }
-
-  private List<RenderBlock> strategyRendererSectionBlocks() {
-    List<RenderBlock> blocks = new ArrayList<>();
-    StrategyHudRendererVersion current = ModConfig.currentSetting.strategyHudRendererVersion;
-
-    Identifier img0 = Identifier.fromNamespaceAndPath("not-riding-alert", "textures/v0.png");
-    Identifier img1 = Identifier.fromNamespaceAndPath("not-riding-alert", "textures/v1.png");
-    Identifier img2 = Identifier.fromNamespaceAndPath("not-riding-alert", "textures/v2.png");
-
-    Component textV0 = Component.empty();
-    textV0 = append(textV0, rendererLink("V0", StrategyHudRendererVersion.V0, current));
-    textV0 = append(textV0, literal(" Upper center with full details"));
-
-    List<RenderBlock> v0Column = new ArrayList<>();
-    v0Column.add(text(textV0));
-    v0Column.add(image(img0, 273, 54));
-
-    Component textV1 = Component.empty();
-    textV1 = append(textV1, rendererLink("V1", StrategyHudRendererVersion.V1, current));
-    textV1 = append(textV1, literal(" Top ceiling with full details"));
-
-    List<RenderBlock> v1Column = new ArrayList<>();
-    v1Column.add(text(textV1));
-    v1Column.add(image(img1, 273, 54));
-
-    Component textV2 = Component.empty();
-    textV2 = append(textV2, rendererLink("V2", StrategyHudRendererVersion.V2, current));
-    textV2 = append(textV2, literal(" Top ceiling with compact layout"));
-
-    List<RenderBlock> v2Column = new ArrayList<>();
-    v2Column.add(text(textV2));
-    v2Column.add(image(img2, 273, 54));
-
-    blocks.add(
-        row(
-            VerticalAlignment.TOP,
-            column(v0Column.toArray(new RenderBlock[0])),
-            column(v1Column.toArray(new RenderBlock[0])),
-            column(v2Column.toArray(new RenderBlock[0]))));
-
-    return blocks;
   }
 }

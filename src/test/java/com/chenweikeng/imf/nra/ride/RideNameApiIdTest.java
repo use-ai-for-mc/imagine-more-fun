@@ -43,6 +43,7 @@ class RideNameApiIdTest {
           "rotr",
           "storybook",
           "pooh",
+          "tianas",
           "tomsawyerraft",
           "goldenzephyr",
           "goofy",
@@ -76,7 +77,7 @@ class RideNameApiIdTest {
             .collect(Collectors.toSet());
 
     assertEquals(KNOWN_API_IDS, mappedIds);
-    assertEquals(57, mappedIds.size());
+    assertEquals(58, mappedIds.size());
     for (String apiId : KNOWN_API_IDS) {
       RideName ride = RideName.fromApiId(apiId);
       assertEquals(apiId, ride.getApiId());

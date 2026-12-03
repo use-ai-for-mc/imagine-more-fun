@@ -1,7 +1,5 @@
 package com.chenweikeng.imf.nra.ride;
 
-import com.chenweikeng.imf.nra.handler.ClosedCaptionHolder;
-
 /**
  * Holds the currently ridden ride from server status events, with a scoreboard fallback. Null when
  * the player is not riding.
@@ -16,18 +14,10 @@ public class CurrentRideHolder {
   }
 
   public static void setCurrentRide(RideName ride) {
-    boolean isNewRide = currentRide == null && ride != null;
-    boolean rideChanged = ride != currentRide;
     currentRide = ride;
     if (ride == null) {
       currentProgressPercent = null;
       elapsedSeconds = null;
-    }
-    if (isNewRide) {
-      ClosedCaptionHolder.getInstance().randomizeColorSeed();
-    }
-    if (rideChanged) {
-      ClosedCaptionHolder.getInstance().onRideChanged(ride);
     }
   }
 
@@ -52,13 +42,9 @@ public class CurrentRideHolder {
   }
 
   public static Integer remainingSeconds(RideName ride, Integer elapsed) {
-    if (ride == null || elapsed == null) {
+    if (ride == null || elapsed == null || !ride.hasKnownRideTime()) {
       return null;
     }
-    int rideTime = ride.getRideTime();
-    if (rideTime <= 0) {
-      return null;
-    }
-    return Math.max(0, rideTime - elapsed);
+    return Math.max(0, ride.getRideTime() - elapsed);
   }
 }

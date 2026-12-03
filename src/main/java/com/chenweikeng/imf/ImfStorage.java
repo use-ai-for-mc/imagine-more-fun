@@ -64,14 +64,6 @@ public final class ImfStorage {
     return root().resolve("nra-history.json");
   }
 
-  public static Path nraDailyPlan() {
-    return root().resolve("nra-daily-plan.json");
-  }
-
-  public static Path nraDailyQuests() {
-    return root().resolve("nra-daily-quests.json");
-  }
-
   /** OpenAudioMC preferences that must survive helper and Minecraft process restarts. */
   public static Path nraAudioState() {
     return root().resolve("nra-audio.json");
@@ -109,11 +101,6 @@ public final class ImfStorage {
    */
   public static Path migrationMarker() {
     return root().resolve(".migrated-v1");
-  }
-
-  /** Marker file written once the first-launch Ride Plan nudge has been applied. */
-  public static Path ridePlanNudgeMarker() {
-    return root().resolve(".ride-plan-nudge");
   }
 
   private static Path configRoot() {

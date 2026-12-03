@@ -66,10 +66,9 @@ public class StrategyCalculator {
       int maxRidesNeeded = maxGoal - currentCount;
       int rideTimeSeconds = ride.getRideTime();
 
-      // Skip if ride time is invalid (99999 means not provided)
-      if (rideTimeSeconds >= 99999) {
-        StrategyHudRendererDispatcher.setError(
-            "Ride time not provided for: " + ride.getDisplayName());
+      // Skip if ride time is unknown or invalid
+      if (!ride.hasKnownRideTime()) {
+        StrategyHudRenderer.setError("Ride time not provided for: " + ride.getDisplayName());
         continue;
       }
 
@@ -143,10 +142,10 @@ public class StrategyCalculator {
     int maxGoal = ModConfig.currentSetting.getMaxGoalForRide(ride);
     int nextGoal = findNextGoal(currentCount, maxGoal);
 
-    int rideTimeSeconds = ride.getRideTime();
-    if (rideTimeSeconds >= 99999) {
+    if (!ride.hasKnownRideTime()) {
       return null;
     }
+    int rideTimeSeconds = ride.getRideTime();
 
     if (nextGoal == -1) {
       if (currentCount >= maxGoal) {

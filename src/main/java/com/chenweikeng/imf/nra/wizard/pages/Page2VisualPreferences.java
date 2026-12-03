@@ -1,6 +1,5 @@
 package com.chenweikeng.imf.nra.wizard.pages;
 
-import com.chenweikeng.imf.nra.config.ClosedCaptionMode;
 import com.chenweikeng.imf.nra.config.FullbrightMode;
 import com.chenweikeng.imf.nra.config.ModConfig;
 import com.chenweikeng.imf.nra.wizard.WizardPage;
@@ -27,20 +26,11 @@ public class Page2VisualPreferences extends WizardPage {
   public List<RenderBlock> getBlocks(Minecraft client) {
     List<RenderBlock> blocks = new java.util.ArrayList<>();
 
-    List<RenderBlock> leftColumn = new java.util.ArrayList<>();
-    leftColumn.add(text(intro()));
-    leftColumn.add(separator(30));
-    leftColumn.addAll(blindSectionBlocks());
-    leftColumn.add(separator(30));
-    leftColumn.addAll(fullbrightSectionBlocks());
-
-    List<RenderBlock> rightColumn = new java.util.ArrayList<>();
-    rightColumn.addAll(closedCaptionSectionBlocks());
-
-    blocks.add(
-        row(
-            column(leftColumn.toArray(new RenderBlock[0])),
-            column(rightColumn.toArray(new RenderBlock[0]))));
+    blocks.add(text(intro()));
+    blocks.add(separator(30));
+    blocks.addAll(blindSectionBlocks());
+    blocks.add(separator(30));
+    blocks.addAll(fullbrightSectionBlocks());
 
     return blocks;
   }
@@ -121,83 +111,6 @@ public class Page2VisualPreferences extends WizardPage {
         .append(this.isEnabledLink(isEnabled, configKey));
   }
 
-  private List<RenderBlock> closedCaptionSectionBlocks() {
-    List<RenderBlock> blocks = new java.util.ArrayList<>();
-    ClosedCaptionMode current = ModConfig.currentSetting.closedCaptionMode;
-
-    Component header = literal("");
-    header = append(header, bold("Closed Caption Mode"));
-    header = append(header, literal("\n\n"));
-    header =
-        append(
-            header,
-            literal(
-                "Control how closed caption should be displayed in ImagineFun. These are scripts from skippers' introductions in "));
-    header = append(header, colored("Jungle Cruise", ChatFormatting.GOLD));
-    header = append(header, literal(", songs in "));
-    header = append(header, colored("Tiana's Bayou Adventure", ChatFormatting.GOLD));
-    header = append(header, literal(", and the battle scene in "));
-    header = append(header, colored("Star Wars: Rise of the Resistance", ChatFormatting.GOLD));
-    header = append(header, literal(".\n\n"));
-    header = append(header, colored("[Note]", ChatFormatting.YELLOW));
-    header =
-        append(
-            header,
-            literal(
-                " This feature requires first enabling \"Message Settings\" -> \"Closed Captions\" in "));
-    header = append(header, link("/settings", "command:settings"));
-    header = append(header, literal(" first."));
-    blocks.add(text(header));
-
-    blocks.add(spacer(10));
-
-    Identifier img0 = Identifier.fromNamespaceAndPath("not-riding-alert", "textures/cc-0.png");
-    Identifier img1 = Identifier.fromNamespaceAndPath("not-riding-alert", "textures/cc-1.png");
-    Identifier img2 = Identifier.fromNamespaceAndPath("not-riding-alert", "textures/cc-2.png");
-
-    List<RenderBlock> disabledCol = new java.util.ArrayList<>();
-    disabledCol.add(image(img0, 314, 61));
-    disabledCol.add(
-        text(ccModeLine("In Chat", ClosedCaptionMode.NONE, current, "Keep CC in chat")));
-    disabledCol.add(
-        text(
-            ccModeLine(
-                "Hidden",
-                ClosedCaptionMode.HIDDEN,
-                current,
-                "Suppress CC from both chat and overlay")));
-    blocks.add(row(VerticalAlignment.CENTER, column(disabledCol.toArray(new RenderBlock[0]))));
-
-    blocks.add(spacer(10));
-
-    List<RenderBlock> plainCol = new java.util.ArrayList<>();
-    plainCol.add(image(img1, 213, 62));
-    plainCol.add(text(ccModeLine("Plain", ClosedCaptionMode.PLAIN, current, "White text overlay")));
-
-    List<RenderBlock> recoloredCol = new java.util.ArrayList<>();
-    recoloredCol.add(image(img2, 213, 62));
-    recoloredCol.add(
-        text(
-            ccModeLine(
-                "Recolored", ClosedCaptionMode.RECOLORED, current, "Random color per speaker")));
-
-    blocks.add(
-        row(
-            VerticalAlignment.TOP,
-            column(plainCol.toArray(new RenderBlock[0])),
-            column(recoloredCol.toArray(new RenderBlock[0]))));
-
-    return blocks;
-  }
-
-  private Component ccModeLine(
-      String label, ClosedCaptionMode mode, ClosedCaptionMode current, String description) {
-    return Component.empty()
-        .append(ccModeLink(label, mode, current))
-        .append(literal(" - "))
-        .append(literal(description));
-  }
-
   private Component append(Component base, Component toAppend) {
     return base.copy().append(toAppend);
   }
@@ -205,12 +118,5 @@ public class Page2VisualPreferences extends WizardPage {
   private Component isEnabledLink(boolean current, String configKey) {
     boolean newValue = !current;
     return link(newValue ? "Enable" : "Disable", "config:" + configKey + ":" + newValue);
-  }
-
-  private Component ccModeLink(String label, ClosedCaptionMode mode, ClosedCaptionMode current) {
-    if (mode == current) {
-      return colored(label, ChatFormatting.GREEN);
-    }
-    return link(label, "config:closedCaptionMode:" + mode.name());
   }
 }

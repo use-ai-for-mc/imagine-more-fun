@@ -36,11 +36,10 @@ public class ConfigSetting {
   public boolean hideLovePotionMessages = ConfigDefaults.HIDE_LOVE_POTION_MESSAGES;
   public boolean displayShortName = ConfigDefaults.DISPLAY_SHORT_NAME;
   public boolean showAutograbRegions = ConfigDefaults.SHOW_AUTOGRAB_REGIONS;
+  public boolean showQuestRadarIndicator = ConfigDefaults.SHOW_QUEST_RADAR_INDICATOR;
   public int hudBackgroundOpacity = ConfigDefaults.HUD_BACKGROUND_OPACITY;
   public WindowMinimizeTiming minimizeWindow = ConfigDefaults.MINIMIZE_WINDOW;
   public boolean hibernationWhenRiding = ConfigDefaults.HIBERNATION_WHEN_RIDING;
-  public StrategyHudRendererVersion strategyHudRendererVersion =
-      ConfigDefaults.STRATEGY_HUD_RENDERER_VERSION;
   public boolean strategyHubUseTotalHours = ConfigDefaults.STRATEGY_HUB_USE_TOTAL_HOURS;
   public int trackerNormalColor = ConfigDefaults.TRACKER_NORMAL_COLOR;
   public int trackerAutograbbingColor = ConfigDefaults.TRACKER_AUTOGRABBING_COLOR;
@@ -49,7 +48,6 @@ public class ConfigSetting {
   public int trackerClosestRideColor = ConfigDefaults.TRACKER_CLOSEST_RIDE_COLOR;
   public ClosestRideMode closestRideMode = ConfigDefaults.CLOSEST_RIDE_MODE;
   public AudioBoostReminderMode audioBoostReminderMode = ConfigDefaults.AUDIO_BOOST_REMINDER_MODE;
-  public ClosedCaptionMode closedCaptionMode = ConfigDefaults.CLOSED_CAPTION_MODE;
   public HideCrosshairMode hideCrosshairMode = ConfigDefaults.HIDE_CROSSHAIR_MODE;
   public TrackerDisplayMode trackerDisplayMode = ConfigDefaults.TRACKER_DISPLAY_MODE;
   public MaxGoal maxGoal = ConfigDefaults.MAX_GOAL;
@@ -66,7 +64,6 @@ public class ConfigSetting {
   public boolean enableOpenAudioMc = ConfigDefaults.ENABLE_OPEN_AUDIO_MC;
   public RideReportNotifyMode rideReportNotifyMode = ConfigDefaults.RIDE_REPORT_NOTIFY_MODE;
   public boolean randomRideOverride = ConfigDefaults.RANDOM_RIDE_OVERRIDE;
-  public RideHubMode rideHubMode = ConfigDefaults.RIDE_HUB_MODE;
   public boolean spaceMountainEnhancements = ConfigDefaults.SPACE_MOUNTAIN_ENHANCEMENTS;
   public double coasterTiltMultiplier = ConfigDefaults.COASTER_TILT_MULTIPLIER;
 
@@ -113,10 +110,10 @@ public class ConfigSetting {
     hideLovePotionMessages = ConfigDefaults.HIDE_LOVE_POTION_MESSAGES;
     displayShortName = ConfigDefaults.DISPLAY_SHORT_NAME;
     showAutograbRegions = ConfigDefaults.SHOW_AUTOGRAB_REGIONS;
+    showQuestRadarIndicator = ConfigDefaults.SHOW_QUEST_RADAR_INDICATOR;
     hudBackgroundOpacity = ConfigDefaults.HUD_BACKGROUND_OPACITY;
     minimizeWindow = ConfigDefaults.MINIMIZE_WINDOW;
     hibernationWhenRiding = ConfigDefaults.HIBERNATION_WHEN_RIDING;
-    strategyHudRendererVersion = ConfigDefaults.STRATEGY_HUD_RENDERER_VERSION;
     strategyHubUseTotalHours = ConfigDefaults.STRATEGY_HUB_USE_TOTAL_HOURS;
     trackerNormalColor = ConfigDefaults.TRACKER_NORMAL_COLOR;
     trackerAutograbbingColor = ConfigDefaults.TRACKER_AUTOGRABBING_COLOR;
@@ -125,7 +122,6 @@ public class ConfigSetting {
     trackerClosestRideColor = ConfigDefaults.TRACKER_CLOSEST_RIDE_COLOR;
     closestRideMode = ConfigDefaults.CLOSEST_RIDE_MODE;
     audioBoostReminderMode = ConfigDefaults.AUDIO_BOOST_REMINDER_MODE;
-    closedCaptionMode = ConfigDefaults.CLOSED_CAPTION_MODE;
     hideCrosshairMode = ConfigDefaults.HIDE_CROSSHAIR_MODE;
     trackerDisplayMode = ConfigDefaults.TRACKER_DISPLAY_MODE;
     maxGoal = ConfigDefaults.MAX_GOAL;
@@ -136,7 +132,6 @@ public class ConfigSetting {
     enableOpenAudioMc = ConfigDefaults.ENABLE_OPEN_AUDIO_MC;
     rideReportNotifyMode = ConfigDefaults.RIDE_REPORT_NOTIFY_MODE;
     randomRideOverride = ConfigDefaults.RANDOM_RIDE_OVERRIDE;
-    rideHubMode = ConfigDefaults.RIDE_HUB_MODE;
     spaceMountainEnhancements = ConfigDefaults.SPACE_MOUNTAIN_ENHANCEMENTS;
     coasterTiltMultiplier = ConfigDefaults.COASTER_TILT_MULTIPLIER;
   }
@@ -164,10 +159,10 @@ public class ConfigSetting {
     copy.hideLovePotionMessages = this.hideLovePotionMessages;
     copy.displayShortName = this.displayShortName;
     copy.showAutograbRegions = this.showAutograbRegions;
+    copy.showQuestRadarIndicator = this.showQuestRadarIndicator;
     copy.hudBackgroundOpacity = this.hudBackgroundOpacity;
     copy.minimizeWindow = this.minimizeWindow;
     copy.hibernationWhenRiding = this.hibernationWhenRiding;
-    copy.strategyHudRendererVersion = this.strategyHudRendererVersion;
     copy.strategyHubUseTotalHours = this.strategyHubUseTotalHours;
     copy.trackerNormalColor = this.trackerNormalColor;
     copy.trackerAutograbbingColor = this.trackerAutograbbingColor;
@@ -176,7 +171,6 @@ public class ConfigSetting {
     copy.trackerClosestRideColor = this.trackerClosestRideColor;
     copy.closestRideMode = this.closestRideMode;
     copy.audioBoostReminderMode = this.audioBoostReminderMode;
-    copy.closedCaptionMode = this.closedCaptionMode;
     copy.hideCrosshairMode = this.hideCrosshairMode;
     copy.trackerDisplayMode = this.trackerDisplayMode;
     copy.maxGoal = this.maxGoal;
@@ -191,7 +185,6 @@ public class ConfigSetting {
     copy.enableOpenAudioMc = this.enableOpenAudioMc;
     copy.rideReportNotifyMode = this.rideReportNotifyMode;
     copy.randomRideOverride = this.randomRideOverride;
-    copy.rideHubMode = this.rideHubMode;
     copy.spaceMountainEnhancements = this.spaceMountainEnhancements;
     copy.coasterTiltMultiplier = this.coasterTiltMultiplier;
     return copy;
@@ -219,11 +212,11 @@ public class ConfigSetting {
         && onlyAutograbbing == that.onlyAutograbbing
         && displayShortName == that.displayShortName
         && showAutograbRegions == that.showAutograbRegions
+        && showQuestRadarIndicator == that.showQuestRadarIndicator
         && hudBackgroundOpacity == that.hudBackgroundOpacity
         && minimizeWindow == that.minimizeWindow
         && hibernationWhenRiding == that.hibernationWhenRiding
         && hideLovePotionMessages == that.hideLovePotionMessages
-        && strategyHudRendererVersion == that.strategyHudRendererVersion
         && strategyHubUseTotalHours == that.strategyHubUseTotalHours
         && trackerNormalColor == that.trackerNormalColor
         && trackerAutograbbingColor == that.trackerAutograbbingColor
@@ -232,7 +225,6 @@ public class ConfigSetting {
         && trackerClosestRideColor == that.trackerClosestRideColor
         && closestRideMode == that.closestRideMode
         && audioBoostReminderMode == that.audioBoostReminderMode
-        && closedCaptionMode == that.closedCaptionMode
         && hideCrosshairMode == that.hideCrosshairMode
         && trackerDisplayMode == that.trackerDisplayMode
         && maxGoal == that.maxGoal
@@ -241,7 +233,6 @@ public class ConfigSetting {
         && enableOpenAudioMc == that.enableOpenAudioMc
         && rideReportNotifyMode == that.rideReportNotifyMode
         && randomRideOverride == that.randomRideOverride
-        && rideHubMode == that.rideHubMode
         && spaceMountainEnhancements == that.spaceMountainEnhancements
         && Double.compare(coasterTiltMultiplier, that.coasterTiltMultiplier) == 0
         && Objects.equals(soundId, that.soundId)
@@ -274,11 +265,11 @@ public class ConfigSetting {
         onlyAutograbbing,
         displayShortName,
         showAutograbRegions,
+        showQuestRadarIndicator,
         hudBackgroundOpacity,
         minimizeWindow,
         hibernationWhenRiding,
         hideLovePotionMessages,
-        strategyHudRendererVersion,
         strategyHubUseTotalHours,
         trackerNormalColor,
         trackerAutograbbingColor,
@@ -287,7 +278,6 @@ public class ConfigSetting {
         trackerClosestRideColor,
         closestRideMode,
         audioBoostReminderMode,
-        closedCaptionMode,
         hideCrosshairMode,
         trackerDisplayMode,
         maxGoal,
@@ -298,7 +288,6 @@ public class ConfigSetting {
         enableOpenAudioMc,
         rideReportNotifyMode,
         randomRideOverride,
-        rideHubMode,
         spaceMountainEnhancements,
         coasterTiltMultiplier);
   }

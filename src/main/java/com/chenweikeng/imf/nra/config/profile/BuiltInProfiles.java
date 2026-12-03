@@ -28,11 +28,9 @@ public final class BuiltInProfiles {
     profile.hideHotbar = false;
     profile.hideExperienceLevel = false;
     profile.hideLovePotionMessages = true;
-    profile.closedCaptionMode = ClosedCaptionMode.PLAIN;
     profile.audioBoostReminderMode = AudioBoostReminderMode.ALWAYS;
 
     profile.trackerDisplayMode = TrackerDisplayMode.ALWAYS;
-    profile.strategyHudRendererVersion = StrategyHudRendererVersion.V1;
     profile.rideDisplayCount = 10;
     profile.minRideTimeMinutes = 0;
     profile.maxGoal = MaxGoal.K1;
@@ -53,6 +51,7 @@ public final class BuiltInProfiles {
     profile.advanceNoticeSeconds.put(RideName.RADIATOR_SPRINGS_RACERS.toMatchString(), 5);
     profile.advanceNoticeSeconds.put(RideName.RED_CAR_TROLLEY.toMatchString(), 5);
     profile.advanceNoticeSeconds.put(RideName.SPLASH_MOUNTAIN.toMatchString(), 5);
+    profile.advanceNoticeSeconds.put(RideName.TIANAS_BAYOU_ADVENTURE.toMatchString(), 5);
     profile.advanceNoticeSeconds.put(RideName.TOM_SAWYER_ISLAND_RAFTS.toMatchString(), 5);
 
     return StoredProfile.create(
@@ -78,12 +77,10 @@ public final class BuiltInProfiles {
     profile.hideHotbar = true;
     profile.hideExperienceLevel = true;
     profile.hideLovePotionMessages = true;
-    profile.closedCaptionMode = ClosedCaptionMode.PLAIN;
     profile.hideCrosshairMode = HideCrosshairMode.ONLY_WHEN_RIDING;
     profile.audioBoostReminderMode = AudioBoostReminderMode.DISABLED;
 
     profile.trackerDisplayMode = TrackerDisplayMode.NEVER;
-    profile.strategyHudRendererVersion = StrategyHudRendererVersion.V2;
     profile.rideDisplayCount = 10;
     profile.minRideTimeMinutes = 0;
     profile.maxGoal = MaxGoal.K1;
@@ -117,11 +114,9 @@ public final class BuiltInProfiles {
     profile.hideHotbar = false;
     profile.hideExperienceLevel = false;
     profile.hideLovePotionMessages = false;
-    profile.closedCaptionMode = ClosedCaptionMode.NONE;
     profile.audioBoostReminderMode = AudioBoostReminderMode.DISABLED;
 
     profile.trackerDisplayMode = TrackerDisplayMode.NEVER;
-    profile.strategyHudRendererVersion = StrategyHudRendererVersion.V2;
     profile.rideDisplayCount = 10;
     profile.minRideTimeMinutes = 0;
     profile.maxGoal = MaxGoal.K1;

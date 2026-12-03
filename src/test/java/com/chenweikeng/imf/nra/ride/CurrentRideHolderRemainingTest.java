@@ -1,7 +1,9 @@
 package com.chenweikeng.imf.nra.ride;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -21,5 +23,13 @@ class CurrentRideHolderRemainingTest {
   void remainingIsAbsentWithoutElapsedOrRide() {
     assertNull(CurrentRideHolder.remainingSeconds(null, 10));
     assertNull(CurrentRideHolder.remainingSeconds(RideName.DISNEYLAND_RAILROAD, null));
+  }
+
+  @Test
+  void remainingIsAbsentForUnknownRide() {
+    assertFalse(RideName.UNKNOWN.hasKnownRideTime());
+    assertTrue(RideName.DISNEYLAND_RAILROAD.hasKnownRideTime());
+    assertNull(CurrentRideHolder.remainingSeconds(RideName.UNKNOWN, 0));
+    assertNull(CurrentRideHolder.remainingSeconds(RideName.UNKNOWN, 10));
   }
 }

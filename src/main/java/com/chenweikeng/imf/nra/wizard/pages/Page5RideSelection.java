@@ -53,6 +53,7 @@ public class Page5RideSelection extends WizardPage {
           RideName.STAR_WARS_RISE_OF_THE_RESISTANCE,
           RideName.STORYBOOK_LAND_CANAL_BOATS,
           RideName.THE_MANY_ADVENTURES_OF_WINNIE_THE_POOH,
+          RideName.TIANAS_BAYOU_ADVENTURE,
           RideName.TOM_SAWYER_ISLAND_RAFTS);
 
   private static final List<RideName> DCA_RIDES =

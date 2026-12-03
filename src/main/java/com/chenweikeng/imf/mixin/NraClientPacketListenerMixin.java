@@ -3,12 +3,11 @@ package com.chenweikeng.imf.mixin;
 import com.chenweikeng.imf.nra.NotRidingAlertClient;
 import com.chenweikeng.imf.nra.ride.RideCountManager;
 import com.chenweikeng.imf.nra.ride.RideName;
+import com.chenweikeng.imf.nra.ride.RideStatsLoreParser;
 import com.chenweikeng.imf.nra.ride.RideStatsSourceCoordinator;
-import com.chenweikeng.imf.nra.strategy.StrategyHudRendererDispatcher;
+import com.chenweikeng.imf.nra.strategy.StrategyHudRenderer;
 import com.chenweikeng.imf.nra.tracker.OtherPlayerStatsTracker;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.component.DataComponents;
@@ -24,9 +23,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
 public class NraClientPacketListenerMixin {
-  private static final Pattern TOTAL_RIDES_PATTERN =
-      Pattern.compile("Total rides:\\s*(\\d+)", Pattern.CASE_INSENSITIVE);
-
   @Inject(at = @At("HEAD"), method = "handleContainerContent")
   public void onInventory(
       ClientboundContainerSetContentPacket inventoryS2CPacket, CallbackInfo ci) {
@@ -91,16 +87,10 @@ public class NraClientPacketListenerMixin {
           // Check if we have at least 2 lines (indices 0 and 1)
           if (lines.size() >= 2) {
             String secondLine = lines.get(1).getString();
-            // Try to extract number from "Total rides: [NUM]"
-            Matcher matcher = TOTAL_RIDES_PATTERN.matcher(secondLine);
-            if (matcher.find()) {
-              try {
-                int count = Integer.parseInt(matcher.group(1));
-                RideName ride = RideName.fromMatchString(nameString);
-                countManager.updateRideCount(ride, count);
-              } catch (NumberFormatException e) {
-                // Ignore invalid numbers
-              }
+            Integer count = RideStatsLoreParser.parseTotalRides(secondLine);
+            if (count != null) {
+              RideName ride = RideName.fromMatchString(nameString);
+              countManager.updateRideCount(ride, count);
             }
           }
         }
@@ -148,22 +138,15 @@ public class NraClientPacketListenerMixin {
         List<Component> lines = itemLore.lines();
         // Check if we have more than 2 lines
         if (lines.size() > 2) {
-          // Check if 2nd line (index 1) matches the total rides pattern
           String secondLine = lines.get(1).getString();
-          Matcher matcher = TOTAL_RIDES_PATTERN.matcher(secondLine);
-          if (matcher.find()) {
-            try {
-              int count = Integer.parseInt(matcher.group(1));
-              RideName ride = RideName.fromMatchString(nameString);
-              if (ride == RideName.UNKNOWN) {
-                StrategyHudRendererDispatcher.setError(
-                    "Unknown ride detected (name: " + nameString + ")");
-              }
-              RideCountManager countManager = RideCountManager.getInstance();
-              countManager.updateRideCount(ride, count);
-            } catch (NumberFormatException e) {
-              // Ignore invalid numbers
+          Integer count = RideStatsLoreParser.parseTotalRides(secondLine);
+          if (count != null) {
+            RideName ride = RideName.fromMatchString(nameString);
+            if (ride == RideName.UNKNOWN) {
+              StrategyHudRenderer.setError("Unknown ride detected (name: " + nameString + ")");
             }
+            RideCountManager countManager = RideCountManager.getInstance();
+            countManager.updateRideCount(ride, count);
           }
         }
       }

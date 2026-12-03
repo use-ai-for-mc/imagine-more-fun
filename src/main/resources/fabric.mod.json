@@ -3,7 +3,7 @@
 	"id": "imaginemorefun",
 	"version": "${version}",
 	"name": "ImagineMoreFun",
-	"description": "A quality-of-life mod for the ImagineFun Minecraft server: a ride tracker, goal HUDs, a daily ride planner, pin-collection tooling, and visual tweaks.",
+	"description": "A quality-of-life mod for the ImagineFun Minecraft server: a ride tracker, Strategy Hub HUD, pin-collection tooling, and visual tweaks.",
 	"authors": [
 		"Weikeng Chen"
 	],

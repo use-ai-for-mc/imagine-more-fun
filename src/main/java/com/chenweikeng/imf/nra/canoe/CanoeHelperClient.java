@@ -19,8 +19,7 @@ import net.minecraft.world.item.ItemStack;
  *   <li>{@link #hasCanoeStarted()} — used by {@code CursorManager} to defer window minimisation
  *       until the player has actually started the canoe (first speed-bar update).
  *   <li>Progress percent — projects the boat's position onto the baked reference track and
- *       publishes it to {@link CurrentRideHolder} for the ride-plan HUD, strategy hub, and macOS
- *       status bar.
+ *       publishes it to {@link CurrentRideHolder} for the strategy hub and macOS status bar.
  * </ul>
  *
  * <p>All accesses are routed through {@link #get()}; {@link com.chenweikeng.imf.mixin
@@ -105,7 +104,7 @@ public final class CanoeHelperClient {
   /**
    * If the player is currently on the canoe ride and the canoe has started, project their position
    * onto the reference track and publish the progress percent to {@link CurrentRideHolder}. Other
-   * surfaces (ride plan HUD, strategy hub, macOS status bar) read from there.
+   * surfaces (strategy hub, macOS status bar) read from there.
    *
    * <p>If the canoe hasn't started yet, or the projection is too far from the reference path
    * (player is off-track somehow), we leave the progress at null rather than publishing noise.

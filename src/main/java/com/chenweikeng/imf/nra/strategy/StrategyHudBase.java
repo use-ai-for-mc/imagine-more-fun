@@ -9,13 +9,7 @@ import com.chenweikeng.imf.nra.util.TimeFormatUtil;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 
-/**
- * Shared types, helpers, and formatting logic for strategy HUD renderers (V0, V1, V2).
- *
- * <p>Extracted from the three renderer versions to eliminate the ~250 lines of byte-for-byte
- * duplicate code that had accumulated across V0 and V1. Each renderer keeps only its own layout,
- * positioning, and animation logic; everything else delegates here.
- */
+/** Shared types, helpers, and formatting logic for the Strategy Hub HUD renderer. */
 public final class StrategyHudBase {
 
   private StrategyHudBase() {}

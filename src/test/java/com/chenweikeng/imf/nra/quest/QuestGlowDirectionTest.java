@@ -189,4 +189,42 @@ class QuestGlowDirectionTest {
       assertTrue(opacity >= 0.4499F && opacity <= 0.7501F);
     }
   }
+
+  @Test
+  void downscalesTexturePreservingAspectRatioAndQuantizesAngles() {
+    assertArrayEquals(new int[] {240, 135}, QuestEdgeGlowRenderer.textureSize(960, 540));
+    assertArrayEquals(new int[] {240, 68}, QuestEdgeGlowRenderer.textureSize(1600, 450));
+    assertArrayEquals(new int[] {120, 80}, QuestEdgeGlowRenderer.textureSize(120, 80));
+    assertEquals(0, QuestEdgeGlowRenderer.angleBucket(0.0));
+    assertEquals(0, QuestEdgeGlowRenderer.angleBucket(360.0));
+    assertEquals(0, QuestEdgeGlowRenderer.angleBucket(359.9));
+    assertEquals(180, QuestEdgeGlowRenderer.angleBucket(90.0));
+  }
+
+  @Test
+  void rasterizedTextureKeepsCenterTransparentPurpleAndLightsTargetEdge() {
+    int w = 240;
+    int h = 135;
+    int[] pixels = new int[w * h];
+    QuestEdgeGlowRenderer.rasterize(pixels, 0.0, w, h);
+
+    // Center is transparent with TINT_RGB preserved to avoid bilinear dark fringes.
+    int centerPixel = pixels[(h / 2) * w + (w / 2)];
+    assertEquals(QuestEdgeGlowRenderer.TINT_RGB, centerPixel);
+
+    // Opposite (bottom) edge stays transparent.
+    int bottomPixel = pixels[(h - 1) * w + (w / 2)];
+    assertEquals(0, bottomPixel >>> 24);
+
+    // Target (top) edge is fully opaque purple.
+    int topPixel = pixels[w / 2];
+    assertEquals(255, topPixel >>> 24);
+    assertEquals(QuestEdgeGlowRenderer.TINT_RGB, topPixel & 0xFFFFFF);
+
+    // Radar ring inside the lit crescent brightens the RGB toward RADAR_LINE_RGB.
+    int ringY = (int) Math.floor(h * 0.5 - h * QuestEdgeGlowRenderer.RADAR_RING_RADII[0]);
+    int ringPixel = pixels[ringY * w + (w / 2)];
+    assertEquals(255, ringPixel >>> 24);
+    assertTrue(((ringPixel >> 16) & 0xFF) > ((QuestEdgeGlowRenderer.TINT_RGB >> 16) & 0xFF));
+  }
 }

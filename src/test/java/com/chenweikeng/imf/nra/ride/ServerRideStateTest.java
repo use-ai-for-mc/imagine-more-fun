@@ -47,5 +47,8 @@ class ServerRideStateTest {
         RideName.GUARDIANS_OF_THE_GALAXY_MONSTERS_AFTER_DARK,
         RideName.fromTruncatedString("Guardians of the Galaxy: Monsters..."));
     assertEquals(RideName.SPLASH_MOUNTAIN, RideName.fromTruncatedString("⏐ Splash Mount..."));
+    assertEquals(
+        RideName.TIANAS_BAYOU_ADVENTURE, RideName.fromTruncatedString(" | Tiana's Bayou Ad..."));
+    assertEquals(RideName.TIANAS_BAYOU_ADVENTURE, RideName.fromApiId("tianas"));
   }
 }

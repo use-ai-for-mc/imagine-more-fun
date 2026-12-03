@@ -423,11 +423,10 @@ public class ProfileManagementScreen extends Screen {
       }
 
       int currentCount = countManager.getRideCount(ride);
-      int rideTimeSeconds = ride.getRideTime();
-
-      if (rideTimeSeconds >= 99999) {
+      if (!ride.hasKnownRideTime()) {
         continue;
       }
+      int rideTimeSeconds = ride.getRideTime();
 
       totalSecondsFromZero += (long) goal * rideTimeSeconds;
 

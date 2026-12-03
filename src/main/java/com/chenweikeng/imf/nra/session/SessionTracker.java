@@ -30,7 +30,7 @@ public class SessionTracker {
       return;
     }
     data.checkDateRollover();
-    int rideTime = ride.getRideTime();
+    int rideTime = ride != null && ride.hasKnownRideTime() ? ride.getRideTime() : 0;
     data.onRideCompleted(rideTime);
     MilestoneHandler.checkMilestone(data.ridesCompleted, data.totalRideTimeSeconds);
   }

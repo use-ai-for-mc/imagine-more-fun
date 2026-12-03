@@ -1,12 +1,27 @@
 package com.chenweikeng.imf.nra.quest;
 
+import com.chenweikeng.imf.ImfClient;
+import com.chenweikeng.imf.nra.config.ModConfig;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
 
-/** Purple radar crescent driven by camera-relative quest beam positions. */
+/**
+ * Purple radar crescent driven by camera-relative quest beam positions.
+ *
+ * <p>Rasterizes the crescent and concentric radar arcs into a small, aspect-matched {@link
+ * DynamicTexture} (re-uploaded only when the quantized bearing or viewport aspect changes) and
+ * draws the entire overlay in a single GPU {@code blit} with vertex-alpha pulse modulation.
+ */
 public final class QuestEdgeGlowRenderer {
   static final float PULSE_BASE = 0.60F;
   static final float PULSE_AMPLITUDE = 0.15F;
@@ -16,8 +31,20 @@ public final class QuestEdgeGlowRenderer {
   static final int RADAR_LINE_RGB = 0xC45CFF;
   static final float RADAR_LINE_OPACITY = 0.22F;
   static final double[] RADAR_RING_RADII = {0.45, 0.70, 0.95};
+  static final int MAX_TEXTURE_DIMENSION = 240;
+  static final double ANGLE_BUCKET_DEGREES = 0.5;
+  static final int ANGLE_BUCKET_COUNT = (int) Math.round(360.0 / ANGLE_BUCKET_DEGREES);
+  private static final double RADAR_RING_HALF_WIDTH_TEXELS = 0.75;
+
+  private static final Identifier TEXTURE_ID =
+      Identifier.fromNamespaceAndPath(ImfClient.MOD_ID, "dynamic/quest_edge_glow");
 
   private static long pulseStartedAt;
+  private static SmoothDynamicTexture cachedTexture;
+  private static int[] pixelBuffer = new int[0];
+  private static int cachedTexWidth = -1;
+  private static int cachedTexHeight = -1;
+  private static int cachedAngleBucket = -1;
 
   private QuestEdgeGlowRenderer() {}
 
@@ -26,10 +53,20 @@ public final class QuestEdgeGlowRenderer {
   }
 
   public static void render(GuiGraphicsExtractor context, DeltaTracker tickCounter) {
+    if (!ModConfig.currentSetting.showQuestRadarIndicator) {
+      reset();
+      return;
+    }
     Minecraft client = Minecraft.getInstance();
     double angle = QuestCollectibleGlow.currentGlowAngle();
     if (client.player == null || !Double.isFinite(angle)) {
       reset();
+      return;
+    }
+
+    int width = context.guiWidth();
+    int height = context.guiHeight();
+    if (width <= 0 || height <= 0) {
       return;
     }
 
@@ -39,25 +76,181 @@ public final class QuestEdgeGlowRenderer {
     }
     double elapsedSeconds = (now - pulseStartedAt) * 1.0e-9;
     int alpha = Math.round(pulseOpacity(elapsedSeconds) * 255.0F);
-    int width = context.guiWidth();
-    int height = context.guiHeight();
-    Crescent crescent = crescent(angle, width, height);
-    for (int x = 0; x < width; x++) {
-      for (Span span : columnSpans(crescent, x + 0.5, height)) {
-        int top = Math.max(0, (int) Math.ceil(span.top() - 0.5));
-        int bottom = Math.min(height, (int) Math.ceil(span.bottom() - 0.5));
-        if (bottom > top) {
-          context.fillGradient(
-              x,
-              top,
-              x + 1,
-              bottom,
-              color(Math.round(alpha * span.topOpacity())),
-              color(Math.round(alpha * span.bottomOpacity())));
+
+    ensureTextureUpToDate(client, angle, width, height);
+
+    int tint = (alpha << 24) | 0xFFFFFF;
+    context.blit(
+        RenderPipelines.GUI_TEXTURED,
+        TEXTURE_ID,
+        0,
+        0,
+        0.0F,
+        0.0F,
+        width,
+        height,
+        cachedTexWidth,
+        cachedTexHeight,
+        cachedTexWidth,
+        cachedTexHeight,
+        tint);
+  }
+
+  private static void ensureTextureUpToDate(
+      Minecraft client, double angle, int guiWidth, int guiHeight) {
+    int[] size = textureSize(guiWidth, guiHeight);
+    int texWidth = size[0];
+    int texHeight = size[1];
+    int bucket = angleBucket(angle);
+
+    boolean sizeChanged =
+        cachedTexture == null
+            || cachedTexture.getPixels() == null
+            || texWidth != cachedTexWidth
+            || texHeight != cachedTexHeight;
+
+    if (sizeChanged) {
+      cachedTexture = new SmoothDynamicTexture("imf_quest_edge_glow", texWidth, texHeight);
+      client.getTextureManager().register(TEXTURE_ID, cachedTexture);
+      cachedTexWidth = texWidth;
+      cachedTexHeight = texHeight;
+      cachedAngleBucket = -1;
+      pixelBuffer = new int[texWidth * texHeight];
+    }
+
+    if (bucket != cachedAngleBucket) {
+      double quantizedAngle = bucket * ANGLE_BUCKET_DEGREES;
+      rasterize(pixelBuffer, quantizedAngle, texWidth, texHeight);
+      NativeImage pixels = cachedTexture.getPixels();
+      if (pixels != null) {
+        int idx = 0;
+        for (int y = 0; y < texHeight; y++) {
+          for (int x = 0; x < texWidth; x++) {
+            pixels.setPixel(x, y, pixelBuffer[idx++]);
+          }
+        }
+        cachedTexture.upload();
+      }
+      cachedAngleBucket = bucket;
+    }
+  }
+
+  static int[] textureSize(int guiWidth, int guiHeight) {
+    if (guiWidth <= 0 || guiHeight <= 0) {
+      return new int[] {1, 1};
+    }
+    int max = Math.max(guiWidth, guiHeight);
+    if (max <= MAX_TEXTURE_DIMENSION) {
+      return new int[] {guiWidth, guiHeight};
+    }
+    double scale = (double) MAX_TEXTURE_DIMENSION / max;
+    return new int[] {
+      Math.max(1, (int) Math.round(guiWidth * scale)),
+      Math.max(1, (int) Math.round(guiHeight * scale))
+    };
+  }
+
+  static int angleBucket(double angle) {
+    double normalized = QuestGlowDirection.normalizeAngle(angle);
+    return (int) Math.round(normalized / ANGLE_BUCKET_DEGREES) % ANGLE_BUCKET_COUNT;
+  }
+
+  /**
+   * Fills {@code argbOut} (row-major {@code texWidth * texHeight}) with the pre-pulse crescent and
+   * anti-aliased radar rings. Empty pixels carry {@code 0x00} alpha with {@link #TINT_RGB} so
+   * hardware bilinear filtering never produces dark fringes along the crescent edge.
+   */
+  static void rasterize(int[] argbOut, double angle, int texWidth, int texHeight) {
+    Crescent c = crescent(angle, texWidth, texHeight);
+    double outerX = c.outerX();
+    double outerY = c.outerY();
+    double outerRadiusSq = c.outerRadius() * c.outerRadius();
+    double innerX = c.innerX();
+    double innerY = c.innerY();
+    double innerRadius = c.innerRadius();
+    double innerRadiusSq = innerRadius * innerRadius;
+    double feather = c.feather();
+    double featherRadius = innerRadius + feather;
+    double featherRadiusSq = featherRadius * featherRadius;
+    double invFeather = feather > 0.0 ? 1.0 / feather : 0.0;
+
+    double centerX = texWidth * 0.5;
+    double centerY = texHeight * 0.5;
+    double radiusScale = Math.min(texWidth, texHeight);
+    double ring0 = radiusScale * RADAR_RING_RADII[0];
+    double ring1 = radiusScale * RADAR_RING_RADII[1];
+    double ring2 = radiusScale * RADAR_RING_RADII[2];
+
+    int baseR = (TINT_RGB >> 16) & 0xFF;
+    int baseG = (TINT_RGB >> 8) & 0xFF;
+    int baseB = TINT_RGB & 0xFF;
+    int ringR = (RADAR_LINE_RGB >> 16) & 0xFF;
+    int ringG = (RADAR_LINE_RGB >> 8) & 0xFF;
+    int ringB = RADAR_LINE_RGB & 0xFF;
+
+    int idx = 0;
+    for (int y = 0; y < texHeight; y++) {
+      double py = y + 0.5;
+      double outerDySq = (py - outerY) * (py - outerY);
+      double innerDySq = (py - innerY) * (py - innerY);
+      double centerDySq = (py - centerY) * (py - centerY);
+
+      for (int x = 0; x < texWidth; x++, idx++) {
+        double px = x + 0.5;
+        double outerDx = px - outerX;
+        if (outerDx * outerDx + outerDySq >= outerRadiusSq) {
+          argbOut[idx] = TINT_RGB;
+          continue;
+        }
+        double innerDx = px - innerX;
+        double innerDistSq = innerDx * innerDx + innerDySq;
+        if (innerDistSq <= innerRadiusSq) {
+          argbOut[idx] = TINT_RGB;
+          continue;
+        }
+
+        float crescentAlpha =
+            innerDistSq >= featherRadiusSq
+                ? 1.0F
+                : (float) ((Math.sqrt(innerDistSq) - innerRadius) * invFeather);
+
+        double centerDx = px - centerX;
+        double r = Math.sqrt(centerDx * centerDx + centerDySq);
+        double minRingDist =
+            Math.min(Math.abs(r - ring0), Math.min(Math.abs(r - ring1), Math.abs(r - ring2)));
+        if (minRingDist >= RADAR_RING_HALF_WIDTH_TEXELS) {
+          int a = Math.round(crescentAlpha * 255.0F);
+          argbOut[idx] = (a << 24) | TINT_RGB;
+        } else {
+          float ringCov = (float) (1.0 - minRingDist / RADAR_RING_HALF_WIDTH_TEXELS);
+          float srcA = RADAR_LINE_OPACITY * crescentAlpha * ringCov;
+          float dstA = crescentAlpha;
+          float outA = srcA + dstA * (1.0F - srcA);
+          float srcWeight = outA > 0.0F ? srcA / outA : 0.0F;
+          float dstWeight = 1.0F - srcWeight;
+          int outR = Math.round(ringR * srcWeight + baseR * dstWeight);
+          int outG = Math.round(ringG * srcWeight + baseG * dstWeight);
+          int outB = Math.round(ringB * srcWeight + baseB * dstWeight);
+          int a = Math.round(outA * 255.0F);
+          argbOut[idx] = (a << 24) | (outR << 16) | (outG << 8) | outB;
         }
       }
     }
-    drawRadarRings(context, crescent, width, height, alpha);
+  }
+
+  /** Dynamic texture configured for smooth edge-clamped bilinear scaling across the HUD. */
+  private static final class SmoothDynamicTexture extends DynamicTexture {
+    SmoothDynamicTexture(String label, int width, int height) {
+      super(label, width, height, false);
+      this.sampler =
+          RenderSystem.getSamplerCache()
+              .getSampler(
+                  AddressMode.CLAMP_TO_EDGE,
+                  AddressMode.CLAMP_TO_EDGE,
+                  FilterMode.LINEAR,
+                  FilterMode.LINEAR,
+                  false);
+    }
   }
 
   /** Two actual circles in GUI pixels; the inner circle shifts away from the target. */
@@ -145,41 +338,6 @@ public final class QuestEdgeGlowRenderer {
             end,
             (float) (topAlpha + (start - top) * slope),
             (float) (topAlpha + (end - top) * slope)));
-  }
-
-  private static int color(int alpha) {
-    return (alpha << 24) | TINT_RGB;
-  }
-
-  private static void drawRadarRings(
-      GuiGraphicsExtractor context, Crescent crescent, int width, int height, int pulseAlpha) {
-    int lineAlpha = Math.round(pulseAlpha * RADAR_LINE_OPACITY);
-    double centerX = width * 0.5;
-    double centerY = height * 0.5;
-    double radiusScale = Math.min(width, height);
-    for (double radiusFactor : RADAR_RING_RADII) {
-      double radius = radiusScale * radiusFactor;
-      for (int x = 0; x < width; x++) {
-        double dx = x + 0.5 - centerX;
-        if (Math.abs(dx) >= radius) {
-          continue;
-        }
-        double dy = Math.sqrt(radius * radius - dx * dx);
-        drawRadarPoint(context, crescent, x, centerY - dy, height, lineAlpha);
-        drawRadarPoint(context, crescent, x, centerY + dy, height, lineAlpha);
-      }
-    }
-  }
-
-  private static void drawRadarPoint(
-      GuiGraphicsExtractor context, Crescent crescent, int x, double y, int height, int alpha) {
-    int pixelY = (int) Math.floor(y);
-    float crescentOpacity = opacityAt(crescent, x + 0.5, y, height);
-    if (pixelY < 0 || pixelY >= height || crescentOpacity <= 0.0F) {
-      return;
-    }
-    int clippedAlpha = Math.round(alpha * crescentOpacity);
-    context.fill(x, pixelY, x + 1, pixelY + 1, (clippedAlpha << 24) | RADAR_LINE_RGB);
   }
 
   static float opacityAt(Crescent crescent, double x, double y, int height) {

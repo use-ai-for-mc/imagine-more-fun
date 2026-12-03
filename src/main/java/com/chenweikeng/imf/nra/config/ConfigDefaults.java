@@ -22,11 +22,10 @@ public final class ConfigDefaults {
   public static final boolean HIDE_LOVE_POTION_MESSAGES = false;
   public static final boolean DISPLAY_SHORT_NAME = false;
   public static final boolean SHOW_AUTOGRAB_REGIONS = false;
+  public static final boolean SHOW_QUEST_RADAR_INDICATOR = true;
   public static final int HUD_BACKGROUND_OPACITY = 80;
   public static final WindowMinimizeTiming MINIMIZE_WINDOW = WindowMinimizeTiming.NONE;
   public static final boolean HIBERNATION_WHEN_RIDING = true;
-  public static final StrategyHudRendererVersion STRATEGY_HUD_RENDERER_VERSION =
-      StrategyHudRendererVersion.V2;
   public static final boolean STRATEGY_HUB_USE_TOTAL_HOURS = false;
   public static final Integer MIN_RIDE_TIME_MINUTES = 0;
 
@@ -38,7 +37,6 @@ public final class ConfigDefaults {
   public static final ClosestRideMode CLOSEST_RIDE_MODE = ClosestRideMode.ONLY_IN_PROGRESS;
   public static final AudioBoostReminderMode AUDIO_BOOST_REMINDER_MODE =
       AudioBoostReminderMode.ONLY_WHEN_RIDING;
-  public static final ClosedCaptionMode CLOSED_CAPTION_MODE = ClosedCaptionMode.RECOLORED;
   public static final HideCrosshairMode HIDE_CROSSHAIR_MODE = HideCrosshairMode.NONE;
   public static final TrackerDisplayMode TRACKER_DISPLAY_MODE = TrackerDisplayMode.ALWAYS;
   public static final MaxGoal MAX_GOAL = MaxGoal.K1;
@@ -47,7 +45,6 @@ public final class ConfigDefaults {
   public static final boolean ENABLE_OPEN_AUDIO_MC = true;
   public static final RideReportNotifyMode RIDE_REPORT_NOTIFY_MODE = RideReportNotifyMode.POPUP;
   public static final boolean RANDOM_RIDE_OVERRIDE = true;
-  public static final RideHubMode RIDE_HUB_MODE = RideHubMode.RIDE_PLAN;
   public static final boolean SPACE_MOUNTAIN_ENHANCEMENTS = true;
   public static final double COASTER_TILT_MULTIPLIER = 1.0;
 }

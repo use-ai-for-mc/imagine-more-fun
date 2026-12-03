@@ -132,6 +132,7 @@ public final class ConfigDiffSummary {
     diffBool(diffs, "autograb only", a.onlyAutograbbing, b.onlyAutograbbing);
     diffBool(diffs, "short names", a.displayShortName, b.displayShortName);
     diffBool(diffs, "autograb regions", a.showAutograbRegions, b.showAutograbRegions);
+    diffBool(diffs, "quest radar", a.showQuestRadarIndicator, b.showQuestRadarIndicator);
     diffBool(diffs, "hibernate", a.hibernationWhenRiding, b.hibernationWhenRiding);
     diffBool(diffs, "stats", a.showSessionStats, b.showSessionStats);
     diffBool(diffs, "OpenAudioMC", a.enableOpenAudioMc, b.enableOpenAudioMc);
@@ -151,13 +152,7 @@ public final class ConfigDiffSummary {
     if (a.closestRideMode != b.closestRideMode) {
       diffs.add("closest " + a.closestRideMode.name().toLowerCase());
     }
-    if (a.strategyHudRendererVersion != b.strategyHudRendererVersion) {
-      diffs.add("HUD " + a.strategyHudRendererVersion.name());
-    }
     diffBool(diffs, "total hours", a.strategyHubUseTotalHours, b.strategyHubUseTotalHours);
-    if (a.closedCaptionMode != b.closedCaptionMode) {
-      diffs.add("captions " + a.closedCaptionMode.name().toLowerCase());
-    }
     if (a.hideCrosshairMode != b.hideCrosshairMode) {
       diffs.add("crosshair " + a.hideCrosshairMode.name().toLowerCase());
     }
