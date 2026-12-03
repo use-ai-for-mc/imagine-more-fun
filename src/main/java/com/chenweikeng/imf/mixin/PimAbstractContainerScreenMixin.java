@@ -204,7 +204,10 @@ public class PimAbstractContainerScreenMixin {
     }
   }
 
-  @Inject(at = @At("HEAD"), method = "slotClicked")
+  @Inject(
+      at = @At("HEAD"),
+      method =
+          "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V")
   public void imf$onSlotClicked(
       Slot slot, int i, int j, ContainerInput clickType, CallbackInfo ci) {
     if (!PimClient.isImagineFunServer()) {
