@@ -4,7 +4,7 @@ A quality-of-life mod for the **ImagineFun** Minecraft server. It adds a Strateg
 
 Every feature only activates while you are connected to an `*.imaginefun.net` server. On any other server, or in single-player, the mod stays dormant.
 
-**Current release:** [ImagineMoreFun 3.5.0](https://github.com/use-ai-for-mc/imagine-more-fun/releases/tag/v3.5.0) for Minecraft 26.2
+**Current release:** [ImagineMoreFun 3.5.1](https://github.com/use-ai-for-mc/imagine-more-fun/releases/tag/v3.5.1) for Minecraft 26.2
 
 > **Replaces Not Riding Alert, Pim!, and SkinCache**
 >
@@ -16,8 +16,8 @@ Every feature only activates while you are connected to an `*.imaginefun.net` se
 ## Installation
 
 1. Install Minecraft 26.2 with Fabric Loader 0.19.3 or newer.
-2. Add Fabric API and Cloth Config using the compatible versions listed below.
-3. Download `imaginemorefun-3.5.0.jar` and place it in the instance's `mods` folder.
+2. Add Fabric API using the compatible version listed below.
+3. Download `imaginemorefun-3.5.1.jar` and place it in the instance's `mods` folder.
 4. Remove any standalone Not Riding Alert, Pim!, or SkinCache jars, then fully restart Minecraft.
 
 ## Requirements
@@ -26,11 +26,10 @@ Every feature only activates while you are connected to an `*.imaginefun.net` se
 - Java **25** or newer
 - Fabric Loader **0.19.3** or newer
 - Fabric API **0.157.0+26.2** or newer
-- Cloth Config **26.2.155** or newer
 
 ### Optional integrations
 
-- **ImagineFunUtils 0.0.9 or newer** — recommended for automatic server-backed ride-count synchronization; a manual `/ridestats` lookup remains authoritative.
+- **ImagineFunUtils 0.0.9 or newer** — recommended for automatic server-backed ride-count synchronization and live active/seasonal ride detection; a manual `/ridestats` lookup remains authoritative.
 - **Mod Menu** — exposes ImagineMoreFun's configuration screen through the standard mod list.
 - **SmoothCoasters 26.2-v1 or newer** — enables the live coaster-camera tilt integration.
 - **MonkeyCraft** — enables MonkeyCraft-aware autograb and waiting-state helpers.
@@ -40,7 +39,7 @@ Every feature only activates while you are connected to an `*.imaginefun.net` se
 ### Ride tracking
 
 - **Not-riding alert** — an optional sound when you are not on a ride, with a minimum-ride-time filter.
-- **Ride tracker (Strategy Hub)** — a top-bar two-column list of rides and your progress toward a goal (1K / 5K / 10K), with sort rules, closest-ride highlighting, per-ride max-goal overrides, and customizable colors. Show it always, only while riding, only while not riding, or never.
+- **Ride tracker (Strategy Hub)** — an on-screen list of rides and your progress toward a goal (1K / 5K / 10K) with three layouts (`Top Bar (Compact)`, `Top Bar (Detailed)`, and `Floating Panel`), sort rules, closest-ride highlighting, per-ride max-goal overrides, and customizable colors. Show it always, only while riding, only while not riding, or never.
 - **Daily ride report** — a per-day summary screen, with popup or chat reminders.
 - **Session stats** — today's ride count, ride time, rides-per-hour, and streak.
 - **Advance-notice chime** — a sound a few seconds before selected rides end, configured through an exceptions-only ride editor.
@@ -48,8 +47,7 @@ Every feature only activates while you are connected to an `*.imaginefun.net` se
 ### Convenience
 
 - **Autograbbing aids** — outlines for autograb regions, automatic cursor release, optional window-minimize, PC hibernation while riding, and a MonkeyCraft-visible waiting overlay.
-- **Setup wizard** — a guided first-run walkthrough.
-- **Config profiles** — named saved settings you can switch between instantly.
+- **Unified settings & setup UI** — a single native dark-card settings screen with visual previews, live Strategy Hub preview, overall 1K/5K/10K progress bars, and a skippable first-run guided mode (no Cloth Config required).
 
 ### Visuals
 
@@ -76,9 +74,8 @@ Every feature only activates while you are connected to an `*.imaginefun.net` se
 
 ## Commands
 
-- `/imf` — open the profile manager
-- `/imf setup` — (re-)run the first-run walkthrough
-- `/imf profile <name>` — switch to a saved settings profile
+- `/imf` — open the settings screen
+- `/imf setup` — (re-)run the guided setup walkthrough
 - `/ridereport [date]` — open the daily ride report
 - `/oa connect | disconnect | reconnect | volume` — OpenAudioMC controls
 - `/pim` — open the pin UI (collection tracking, valuation, trading, and clipboard export)
