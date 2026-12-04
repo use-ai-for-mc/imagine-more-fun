@@ -41,8 +41,6 @@ public final class ImfMigration {
         configDir.resolve("not-riding-alert-ride-snapshots.json"), ImfStorage.nraRideSnapshots());
     moveIfExists(configDir.resolve("not-riding-alert-session.json"), ImfStorage.nraSession());
     moveIfExists(configDir.resolve("not-riding-alert-tutorial.json"), ImfStorage.nraTutorial());
-    moveIfExists(configDir.resolve("not-riding-alert-profiles.json"), ImfStorage.nraProfiles());
-    moveIfExists(configDir.resolve("not-riding-alert-history.json"), ImfStorage.nraHistory());
 
     // Directory move: the native helper override directory.
     Path oldNativeDir = configDir.resolve("not-riding-alert").resolve("native");

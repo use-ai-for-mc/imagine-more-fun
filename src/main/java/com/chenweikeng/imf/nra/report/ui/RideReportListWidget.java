@@ -1,6 +1,6 @@
 package com.chenweikeng.imf.nra.report.ui;
 
-import com.chenweikeng.imf.nra.config.profile.ui.ButtonRenderer;
+import com.chenweikeng.imf.nra.config.ui.ButtonRenderer;
 import com.chenweikeng.imf.nra.report.DailyReport;
 import com.chenweikeng.imf.nra.report.DailyRideSnapshot;
 import com.chenweikeng.imf.nra.session.SessionTracker;

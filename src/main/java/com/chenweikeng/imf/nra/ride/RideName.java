@@ -107,6 +107,7 @@ public enum RideName {
       123,
       "Avenger's Campus"),
   HYPERSPACE_MOUNTAIN("Hyperspace Mountain", "hyperspace", 180, "Tomorrowland"),
+  THE_JINGLES_EXPRESS("The Jingles Express", "jingles", 135, null),
 
   // Unknown ride (for rides not in the enum)
   UNKNOWN("Unknown", "unknown", 0, null);
@@ -186,6 +187,7 @@ public enum RideName {
     registerApiId("hmh", HAUNTED_MANSION_HOLIDAY);
     registerApiId("gotgmad", GUARDIANS_OF_THE_GALAXY_MONSTERS_AFTER_DARK);
     registerApiId("hyperspace", HYPERSPACE_MOUNTAIN);
+    registerApiId("rockettrain", THE_JINGLES_EXPRESS);
   }
 
   private static void registerApiId(String apiId, RideName ride) {
@@ -266,7 +268,8 @@ public enum RideName {
   public boolean isSeasonal() {
     return this == HAUNTED_MANSION_HOLIDAY
         || this == GUARDIANS_OF_THE_GALAXY_MONSTERS_AFTER_DARK
-        || this == HYPERSPACE_MOUNTAIN;
+        || this == HYPERSPACE_MOUNTAIN
+        || this == THE_JINGLES_EXPRESS;
   }
 
   /**

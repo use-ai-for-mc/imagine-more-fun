@@ -1,4 +1,4 @@
-package com.chenweikeng.imf.nra.config.profile.ui;
+package com.chenweikeng.imf.nra.config.ui;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -24,13 +24,7 @@ public final class ButtonRenderer {
 
   public static final ButtonStyle STYLE_APPLY = ButtonStyle.apply(0xFF4CAF50, 0xFF66BB6A);
 
-  public static final ButtonStyle STYLE_RENAME = ButtonStyle.apply(0xFFFFA726, 0xFFFFB74D);
-
-  public static final ButtonStyle STYLE_EDIT = ButtonStyle.apply(0xFF42A5F5, 0xFF64B5F6);
-
   public static final ButtonStyle STYLE_DELETE = ButtonStyle.apply(0xFFEF5350, 0xFFEF5350);
-
-  public static final ButtonStyle STYLE_SAVE = ButtonStyle.apply(0xFFAB47BC, 0xFFBA68C8);
 
   public static final ButtonStyle STYLE_VIEW = ButtonStyle.apply(0xFF78909C, 0xFF90A4AE);
 

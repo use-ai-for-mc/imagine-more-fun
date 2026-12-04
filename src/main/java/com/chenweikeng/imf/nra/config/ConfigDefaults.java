@@ -4,10 +4,10 @@ public final class ConfigDefaults {
   private ConfigDefaults() {}
 
   public static final boolean GLOBAL_ENABLE = true;
-  public static final boolean ENABLED = true;
+  public static final boolean ENABLED = false;
   public static final boolean SYSTEM_ATTENTION_ON_ALERT = false;
   public static final String SOUND_ID = "entity.experience_orb.pickup";
-  public static final boolean BLIND_WHEN_RIDING = true;
+  public static final boolean BLIND_WHEN_RIDING = false;
   public static final FullbrightMode FULLBRIGHT_MODE = FullbrightMode.NONE;
   public static final CursorReleaseTiming CURSOR_RELEASE_TIMING = CursorReleaseTiming.NONE;
   public static final boolean SILENT = true;
@@ -26,6 +26,8 @@ public final class ConfigDefaults {
   public static final int HUD_BACKGROUND_OPACITY = 80;
   public static final WindowMinimizeTiming MINIMIZE_WINDOW = WindowMinimizeTiming.NONE;
   public static final boolean HIBERNATION_WHEN_RIDING = true;
+  public static final StrategyHudRendererVersion STRATEGY_HUD_RENDERER_VERSION =
+      StrategyHudRendererVersion.V2;
   public static final boolean STRATEGY_HUB_USE_TOTAL_HOURS = false;
   public static final Integer MIN_RIDE_TIME_MINUTES = 0;
 

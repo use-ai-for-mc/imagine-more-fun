@@ -7,7 +7,9 @@ import com.chenweikeng.imf.nra.ride.LastRideHolder;
 import com.chenweikeng.imf.nra.ride.RideCountManager;
 import com.chenweikeng.imf.nra.ride.RideName;
 import com.chenweikeng.imf.nra.ride.RideStatsSourceCoordinator;
+import com.chenweikeng.imf.nra.ride.ServerRideAvailability;
 import com.chenweikeng.imf.nra.ride.ServerRideState;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
@@ -34,6 +36,7 @@ public final class ImagineFunUtilsRideDataSource implements RideStatsSourceCoord
 
   private final Set<String> loggedUnknownRideIds = new HashSet<>();
   private final HandshakeRetrySchedule handshakeRetries = new HandshakeRetrySchedule();
+  private final ServerStatsRideCatalog serverStatsCatalog = new ServerStatsRideCatalog();
 
   private long generation;
   private long nextAttemptAtMs = Long.MAX_VALUE;
@@ -57,9 +60,11 @@ public final class ImagineFunUtilsRideDataSource implements RideStatsSourceCoord
                     }
                     ServerRideState.getInstance()
                         .update(payload.rideId(), payload.riding(), payload.startedAtEpochMs());
+                    RideName rideFromEvent = RideName.fromApiId(payload.rideId());
+                    ServerRideAvailability.getInstance().recordLiveRide(rideFromEvent);
                     // Completion chat may arrive before the next scoreboard poll. Attribute it
                     // to this payload, including when joining partway through a ride.
-                    LastRideHolder.setLastRide(RideName.fromApiId(payload.rideId()));
+                    LastRideHolder.setLastRide(rideFromEvent);
                     CurrentRideHolder.setCurrentRide(ServerRideState.getInstance().getRide());
                     if (!payload.riding()) {
                       scheduleRefresh(System.currentTimeMillis() + RIDE_END_REFRESH_DELAY_MS);
@@ -87,6 +92,7 @@ public final class ImagineFunUtilsRideDataSource implements RideStatsSourceCoord
     requestInFlight = false;
     consecutiveFailures = 0;
     handshakeRetries.onJoin(nowMs);
+    serverStatsCatalog.reset();
     nextAttemptAtMs = nowMs + FIRST_JOIN_ATTEMPT_DELAY_MS;
   }
 
@@ -97,12 +103,16 @@ public final class ImagineFunUtilsRideDataSource implements RideStatsSourceCoord
     requestInFlight = false;
     consecutiveFailures = 0;
     handshakeRetries.stop();
+    serverStatsCatalog.reset();
     nextAttemptAtMs = Long.MAX_VALUE;
   }
 
   @Override
   public void tick(Minecraft client) {
     long nowMs = System.currentTimeMillis();
+    if (connected) {
+      syncServerStatsCatalog();
+    }
     if (connected
         && client.player != null
         && handshakeRetries.shouldRetry(nowMs, ApiSession.isActive())) {
@@ -194,6 +204,8 @@ public final class ImagineFunUtilsRideDataSource implements RideStatsSourceCoord
     }
 
     Map<RideName, Integer> counts = convertCounts(snapshot.rides());
+    ServerRideAvailability.getInstance()
+        .updateWeeklyActiveRides(extractWeeklyActiveRides(snapshot.rides()));
     int changed = RideCountManager.getInstance().applyServerRideCounts(counts);
     RideStatsSourceCoordinator.markApiSnapshotReady();
     consecutiveFailures = 0;
@@ -233,6 +245,34 @@ public final class ImagineFunUtilsRideDataSource implements RideStatsSourceCoord
       counts.put(ride, (int) count);
     }
     return counts;
+  }
+
+  private void syncServerStatsCatalog() {
+    Set<RideName> updated = serverStatsCatalog.pollUpdatedRides();
+    if (updated != null) {
+      ServerRideAvailability.getInstance().updateServerStatsRides(updated);
+      NotRidingAlertClient.LOGGER.info(
+          "Updated active ride catalog from ImagineFunUtils ServerStats ({} recognized rides)",
+          updated.size());
+    }
+  }
+
+  private Set<RideName> extractWeeklyActiveRides(SessionRides sessionRides) {
+    EnumSet<RideName> active = EnumSet.noneOf(RideName.class);
+    if (sessionRides.rides() == null) {
+      return active;
+    }
+    for (Map.Entry<String, RideStats> entry : sessionRides.rides().entrySet()) {
+      RideName ride = RideName.fromApiId(entry.getKey());
+      RideStats stats = entry.getValue();
+      if (ride != RideName.UNKNOWN
+          && stats != null
+          && stats.weekly() != null
+          && stats.weekly().count() > 0) {
+        active.add(ride);
+      }
+    }
+    return active;
   }
 
   private void logUnknownRideId(String apiId) {

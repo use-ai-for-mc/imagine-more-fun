@@ -102,7 +102,10 @@ public class ClosestRideHolder {
   }
 
   public static RideName getClosestRide() {
-    return closestRide == null ? null : SeasonalRideSchedule.forDate(closestRide, LocalDate.now());
+    return closestRide == null
+        ? null
+        : SeasonalRideSchedule.resolve(
+            closestRide, LocalDate.now(), ServerRideAvailability.getInstance());
   }
 
   public static void reset() {

@@ -50,5 +50,8 @@ class ServerRideStateTest {
     assertEquals(
         RideName.TIANAS_BAYOU_ADVENTURE, RideName.fromTruncatedString(" | Tiana's Bayou Ad..."));
     assertEquals(RideName.TIANAS_BAYOU_ADVENTURE, RideName.fromApiId("tianas"));
+    assertEquals(
+        RideName.THE_JINGLES_EXPRESS, RideName.fromTruncatedString(" | The Jingles Exp..."));
+    assertEquals(RideName.THE_JINGLES_EXPRESS, RideName.fromApiId("rockettrain"));
   }
 }

@@ -56,14 +56,6 @@ public final class ImfStorage {
     return root().resolve("nra-tutorial.json");
   }
 
-  public static Path nraProfiles() {
-    return root().resolve("nra-profiles.json");
-  }
-
-  public static Path nraHistory() {
-    return root().resolve("nra-history.json");
-  }
-
   /** OpenAudioMC preferences that must survive helper and Minecraft process restarts. */
   public static Path nraAudioState() {
     return root().resolve("nra-audio.json");

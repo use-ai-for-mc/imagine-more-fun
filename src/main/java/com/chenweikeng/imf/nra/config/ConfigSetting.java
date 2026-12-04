@@ -20,12 +20,7 @@ public class ConfigSetting {
   public boolean silent = ConfigDefaults.SILENT;
   public Integer minRideTimeMinutes = ConfigDefaults.MIN_RIDE_TIME_MINUTES;
   public int rideDisplayCount = ConfigDefaults.RIDE_DISPLAY_COUNT;
-  public HashSet<String> hiddenRides =
-      new HashSet<>(
-          Arrays.stream(RideName.values())
-              .filter(RideName::isSeasonal)
-              .map(RideName::toMatchString)
-              .collect(Collectors.toSet()));
+  public HashSet<String> hiddenRides = defaultHiddenRides();
   public boolean hideScoreboard = ConfigDefaults.HIDE_SCOREBOARD;
   public boolean hideChat = ConfigDefaults.HIDE_CHAT;
   public boolean hideHealth = ConfigDefaults.HIDE_HEALTH;
@@ -40,6 +35,8 @@ public class ConfigSetting {
   public int hudBackgroundOpacity = ConfigDefaults.HUD_BACKGROUND_OPACITY;
   public WindowMinimizeTiming minimizeWindow = ConfigDefaults.MINIMIZE_WINDOW;
   public boolean hibernationWhenRiding = ConfigDefaults.HIBERNATION_WHEN_RIDING;
+  public StrategyHudRendererVersion strategyHudRendererVersion =
+      ConfigDefaults.STRATEGY_HUD_RENDERER_VERSION;
   public boolean strategyHubUseTotalHours = ConfigDefaults.STRATEGY_HUB_USE_TOTAL_HOURS;
   public int trackerNormalColor = ConfigDefaults.TRACKER_NORMAL_COLOR;
   public int trackerAutograbbingColor = ConfigDefaults.TRACKER_AUTOGRABBING_COLOR;
@@ -66,6 +63,18 @@ public class ConfigSetting {
   public boolean randomRideOverride = ConfigDefaults.RANDOM_RIDE_OVERRIDE;
   public boolean spaceMountainEnhancements = ConfigDefaults.SPACE_MOUNTAIN_ENHANCEMENTS;
   public double coasterTiltMultiplier = ConfigDefaults.COASTER_TILT_MULTIPLIER;
+
+  private static HashSet<String> defaultHiddenRides() {
+    // Seasonal replacement overlays default hidden because their base facilities are visible and
+    // SeasonalRideSchedule swaps them in automatically when active. Standalone seasonal rides such
+    // as The Jingles Express are gated by SeasonalRideSchedule.isAvailable instead so they appear
+    // while active and disappear once their season ends unless the user hides them explicitly.
+    return new HashSet<>(
+        Arrays.stream(RideName.values())
+            .filter(r -> r.isSeasonal() && r != RideName.THE_JINGLES_EXPRESS)
+            .map(RideName::toMatchString)
+            .collect(Collectors.toSet()));
+  }
 
   public int getAdvanceNoticeSeconds(RideName ride) {
     return advanceNoticeSeconds.getOrDefault(ride.toMatchString(), 0);
@@ -94,12 +103,7 @@ public class ConfigSetting {
     silent = ConfigDefaults.SILENT;
     minRideTimeMinutes = ConfigDefaults.MIN_RIDE_TIME_MINUTES;
     rideDisplayCount = ConfigDefaults.RIDE_DISPLAY_COUNT;
-    hiddenRides =
-        new HashSet<>(
-            Arrays.stream(RideName.values())
-                .filter(RideName::isSeasonal)
-                .map(RideName::toMatchString)
-                .collect(Collectors.toSet()));
+    hiddenRides = defaultHiddenRides();
     hideScoreboard = ConfigDefaults.HIDE_SCOREBOARD;
     hideChat = ConfigDefaults.HIDE_CHAT;
     hideHealth = ConfigDefaults.HIDE_HEALTH;
@@ -114,6 +118,7 @@ public class ConfigSetting {
     hudBackgroundOpacity = ConfigDefaults.HUD_BACKGROUND_OPACITY;
     minimizeWindow = ConfigDefaults.MINIMIZE_WINDOW;
     hibernationWhenRiding = ConfigDefaults.HIBERNATION_WHEN_RIDING;
+    strategyHudRendererVersion = ConfigDefaults.STRATEGY_HUD_RENDERER_VERSION;
     strategyHubUseTotalHours = ConfigDefaults.STRATEGY_HUB_USE_TOTAL_HOURS;
     trackerNormalColor = ConfigDefaults.TRACKER_NORMAL_COLOR;
     trackerAutograbbingColor = ConfigDefaults.TRACKER_AUTOGRABBING_COLOR;
@@ -163,6 +168,7 @@ public class ConfigSetting {
     copy.hudBackgroundOpacity = this.hudBackgroundOpacity;
     copy.minimizeWindow = this.minimizeWindow;
     copy.hibernationWhenRiding = this.hibernationWhenRiding;
+    copy.strategyHudRendererVersion = this.strategyHudRendererVersion;
     copy.strategyHubUseTotalHours = this.strategyHubUseTotalHours;
     copy.trackerNormalColor = this.trackerNormalColor;
     copy.trackerAutograbbingColor = this.trackerAutograbbingColor;
@@ -217,6 +223,7 @@ public class ConfigSetting {
         && minimizeWindow == that.minimizeWindow
         && hibernationWhenRiding == that.hibernationWhenRiding
         && hideLovePotionMessages == that.hideLovePotionMessages
+        && strategyHudRendererVersion == that.strategyHudRendererVersion
         && strategyHubUseTotalHours == that.strategyHubUseTotalHours
         && trackerNormalColor == that.trackerNormalColor
         && trackerAutograbbingColor == that.trackerAutograbbingColor
@@ -270,6 +277,7 @@ public class ConfigSetting {
         minimizeWindow,
         hibernationWhenRiding,
         hideLovePotionMessages,
+        strategyHudRendererVersion,
         strategyHubUseTotalHours,
         trackerNormalColor,
         trackerAutograbbingColor,

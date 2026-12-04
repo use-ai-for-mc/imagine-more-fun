@@ -6,6 +6,7 @@ import com.chenweikeng.imf.nra.ride.AutograbHolder;
 import com.chenweikeng.imf.nra.ride.RideCountManager;
 import com.chenweikeng.imf.nra.ride.RideName;
 import com.chenweikeng.imf.nra.ride.SeasonalRideSchedule;
+import com.chenweikeng.imf.nra.ride.ServerRideAvailability;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -32,9 +33,14 @@ public class StrategyCalculator {
     // Calculate goals for each ride
     Set<RideName> seen = new HashSet<>();
     LocalDate today = LocalDate.now();
+    ServerRideAvailability availability = ServerRideAvailability.getInstance();
     for (RideName candidate : RideName.sortedByDisplayName()) {
-      RideName ride = SeasonalRideSchedule.forDate(candidate, today);
+      RideName ride = SeasonalRideSchedule.resolve(candidate, today, availability);
       if (!seen.add(ride)) continue;
+
+      if (!SeasonalRideSchedule.isAvailable(ride, today, availability)) {
+        continue;
+      }
 
       // Skip non-autograbbing rides if onlyAutograbbing is enabled
       if (onlyAutograbbing && !AutograbHolder.hasAutograb(ride)) {
@@ -42,7 +48,7 @@ public class StrategyCalculator {
       }
 
       // Skip hidden rides
-      if (SeasonalRideSchedule.isHidden(ride, ModConfig.currentSetting.hiddenRides)) {
+      if (SeasonalRideSchedule.isHidden(ride, ModConfig.currentSetting.hiddenRides, availability)) {
         continue;
       }
 
@@ -68,7 +74,8 @@ public class StrategyCalculator {
 
       // Skip if ride time is unknown or invalid
       if (!ride.hasKnownRideTime()) {
-        StrategyHudRenderer.setError("Ride time not provided for: " + ride.getDisplayName());
+        StrategyHudRendererDispatcher.setError(
+            "Ride time not provided for: " + ride.getDisplayName());
         continue;
       }
 

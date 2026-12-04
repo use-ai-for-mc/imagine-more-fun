@@ -3,8 +3,7 @@ package com.chenweikeng.imf.mixin;
 import com.chenweikeng.imf.nra.GameState;
 import com.chenweikeng.imf.nra.NotRidingAlertClient;
 import com.chenweikeng.imf.nra.config.ModConfig;
-import com.chenweikeng.imf.nra.wizard.WizardActionHandler;
-import com.chenweikeng.imf.nra.wizard.WizardScreen;
+import com.chenweikeng.imf.nra.config.ui.ImfSettingsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.Identifier;
@@ -48,11 +47,9 @@ public class NraClientLevelMixin {
       if (ModConfig.currentSetting.silent) {
         Minecraft client = Minecraft.getInstance();
 
-        if ((client.gui.screen() instanceof WizardScreen)
-            && WizardActionHandler.currentlyPlaying != null
-            && soundId.equals(WizardActionHandler.currentlyPlaying)) {
-          return; // Don't suppress sounds when the wizard is open and indicates this sound should
-          // play
+        if (client.gui.screen() instanceof ImfSettingsScreen
+            && ImfSettingsScreen.isPreviewingSound(soundId)) {
+          return; // Allow sound previews from the settings screen while riding
         }
 
         // Check if player is riding (excluding autograb region check via isRiding helper)

@@ -112,27 +112,4 @@ public class SessionTracker {
   public boolean isActive() {
     return data != null;
   }
-
-  /**
-   * Bumps today's rides counter up to the value implied by a just-imported data bundle, using max
-   * semantics so existing in-progress work is never lost. Works whether a session is currently
-   * active (updates in-memory and force-saves) or not (loads from disk, updates, saves). Returns
-   * true if any field was actually changed.
-   *
-   * <p>Intentionally does NOT touch {@code totalRideTimeSeconds}. Imported rides were performed in
-   * another client at another time, so counting them against today's online time would push the
-   * "ride time per online hour" HUD metric above the 60 m/hr ceiling. Ride time stays a measure of
-   * actual live activity in this client.
-   */
-  public boolean realignTodayFromImport(int impliedRidesToday) {
-    DailySessionData target = (data != null) ? data : DailySessionData.load();
-    target.checkDateRollover();
-    if (impliedRidesToday <= target.ridesCompleted) {
-      return false;
-    }
-    target.ridesCompleted = impliedRidesToday;
-    target.markDirty();
-    target.forceSave();
-    return true;
-  }
 }

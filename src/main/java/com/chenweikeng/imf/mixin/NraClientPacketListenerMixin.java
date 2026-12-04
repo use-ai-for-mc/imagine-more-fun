@@ -5,7 +5,7 @@ import com.chenweikeng.imf.nra.ride.RideCountManager;
 import com.chenweikeng.imf.nra.ride.RideName;
 import com.chenweikeng.imf.nra.ride.RideStatsLoreParser;
 import com.chenweikeng.imf.nra.ride.RideStatsSourceCoordinator;
-import com.chenweikeng.imf.nra.strategy.StrategyHudRenderer;
+import com.chenweikeng.imf.nra.strategy.StrategyHudRendererDispatcher;
 import com.chenweikeng.imf.nra.tracker.OtherPlayerStatsTracker;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -143,7 +143,8 @@ public class NraClientPacketListenerMixin {
           if (count != null) {
             RideName ride = RideName.fromMatchString(nameString);
             if (ride == RideName.UNKNOWN) {
-              StrategyHudRenderer.setError("Unknown ride detected (name: " + nameString + ")");
+              StrategyHudRendererDispatcher.setError(
+                  "Unknown ride detected (name: " + nameString + ")");
             }
             RideCountManager countManager = RideCountManager.getInstance();
             countManager.updateRideCount(ride, count);

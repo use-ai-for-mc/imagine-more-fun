@@ -3,10 +3,7 @@ package com.chenweikeng.imf.nra;
 import com.chenweikeng.imf.nra.audio.OpenAudioMcService;
 import com.chenweikeng.imf.nra.compat.MonkeycraftCompat;
 import com.chenweikeng.imf.nra.config.ModConfig;
-import com.chenweikeng.imf.nra.config.profile.HistoryManager;
-import com.chenweikeng.imf.nra.config.profile.ProfileCommandHandler;
-import com.chenweikeng.imf.nra.config.profile.ProfileManager;
-import com.chenweikeng.imf.nra.config.profile.ui.ProfileManagementScreen;
+import com.chenweikeng.imf.nra.config.ui.ImfSettingsScreen;
 import com.chenweikeng.imf.nra.handler.AdvanceNoticeHandler;
 import com.chenweikeng.imf.nra.handler.AutograbFailureHandler;
 import com.chenweikeng.imf.nra.handler.AutograbRegionRenderer;
@@ -39,14 +36,13 @@ import com.chenweikeng.imf.nra.session.SessionTracker;
 import com.chenweikeng.imf.nra.showtime.ShowtimeCountdownController;
 import com.chenweikeng.imf.nra.showtime.ShowtimeCountdownHudRenderer;
 import com.chenweikeng.imf.nra.status.StatusBarController;
-import com.chenweikeng.imf.nra.strategy.StrategyHudRenderer;
+import com.chenweikeng.imf.nra.strategy.StrategyHudRendererDispatcher;
 import com.chenweikeng.imf.nra.tracker.FoodConsumptionTracker;
 import com.chenweikeng.imf.nra.tracker.OtherPlayerStatsTracker;
 import com.chenweikeng.imf.nra.tracker.PlayerMovementTracker;
 import com.chenweikeng.imf.nra.tracker.RideStateTracker;
 import com.chenweikeng.imf.nra.tracker.SuppressionRegionTracker;
 import com.chenweikeng.imf.nra.wizard.TutorialManager;
-import com.chenweikeng.imf.nra.wizard.WizardScreen;
 import com.mojang.brigadier.CommandDispatcher;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.ClientModInitializer;
@@ -86,8 +82,6 @@ public class NotRidingAlertClient implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
     ModConfig.load();
-    ProfileManager.load();
-    HistoryManager.load();
     DailyRideSnapshot.getInstance();
     RideStatsSourceCoordinator.initialize();
     LOGGER.info("Not Riding Alert client initialized");
@@ -112,7 +106,7 @@ public class NotRidingAlertClient implements ClientModInitializer {
             client.execute(
                 () -> {
                   if (client.gui.screen() == null) {
-                    client.setScreenAndShow(new WizardScreen());
+                    client.setScreenAndShow(ImfSettingsScreen.guided(null));
                   }
                 });
           }
@@ -146,7 +140,7 @@ public class NotRidingAlertClient implements ClientModInitializer {
         Identifier.fromNamespaceAndPath(NotRidingAlertClient.MOD_ID, "before_chat");
     if (beforeChatId != null) {
       HudElementRegistry.attachElementBefore(
-          VanillaHudElements.CHAT, beforeChatId, StrategyHudRenderer::render);
+          VanillaHudElements.CHAT, beforeChatId, StrategyHudRendererDispatcher::render);
     }
 
     Identifier sessionStatsId =
@@ -243,7 +237,7 @@ public class NotRidingAlertClient implements ClientModInitializer {
     RideReportNotifier.getInstance().tick();
     FoodConsumptionTracker.getInstance().tick();
     StatusBarController.getInstance().tick(client);
-    StrategyHudRenderer.update();
+    StrategyHudRendererDispatcher.update();
 
     tickCounter++;
     if (tickCounter >= Timing.ALERT_CHECK_INTERVAL) {
@@ -298,7 +292,7 @@ public class NotRidingAlertClient implements ClientModInitializer {
                   Minecraft client = Minecraft.getInstance();
                   client.execute(
                       () -> {
-                        client.setScreenAndShow(new ProfileManagementScreen(client.gui.screen()));
+                        client.setScreenAndShow(ImfSettingsScreen.settings(client.gui.screen()));
                       });
                   return 1;
                 })
@@ -310,33 +304,11 @@ public class NotRidingAlertClient implements ClientModInitializer {
                           Minecraft client = Minecraft.getInstance();
                           client.execute(
                               () -> {
-                                client.setScreenAndShow(new WizardScreen());
+                                client.setScreenAndShow(
+                                    ImfSettingsScreen.guided(client.gui.screen()));
                               });
                           return 1;
-                        }))
-            .then(
-                ClientCommands.literal("profile")
-                    .then(
-                        ClientCommands.argument(
-                                "profileName",
-                                com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-                            .suggests(
-                                (context, builder) -> {
-                                  String remaining = builder.getRemaining().toLowerCase();
-
-                                  ProfileManager.getAllProfiles().stream()
-                                      .map(profile -> profile.name)
-                                      .filter(name -> name.toLowerCase().startsWith(remaining))
-                                      .forEach(builder::suggest);
-                                  return builder.buildFuture();
-                                })
-                            .executes(
-                                context -> {
-                                  String profileName =
-                                      com.mojang.brigadier.arguments.StringArgumentType.getString(
-                                          context, "profileName");
-                                  return ProfileCommandHandler.executeProfileSwitch(profileName);
-                                }))));
+                        })));
   }
 
   private static void registerOaCommand(CommandDispatcher<FabricClientCommandSource> dispatcher) {

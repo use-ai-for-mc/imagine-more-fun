@@ -66,7 +66,8 @@ class RideNameApiIdTest {
           "tot",
           "hmh",
           "gotgmad",
-          "hyperspace");
+          "hyperspace",
+          "rockettrain");
 
   @Test
   void mapsEveryKnownRideIdExactlyOnce() {
@@ -77,7 +78,7 @@ class RideNameApiIdTest {
             .collect(Collectors.toSet());
 
     assertEquals(KNOWN_API_IDS, mappedIds);
-    assertEquals(58, mappedIds.size());
+    assertEquals(59, mappedIds.size());
     for (String apiId : KNOWN_API_IDS) {
       RideName ride = RideName.fromApiId(apiId);
       assertEquals(apiId, ride.getApiId());
@@ -93,5 +94,6 @@ class RideNameApiIdTest {
     assertEquals(
         RideName.GUARDIANS_OF_THE_GALAXY_MONSTERS_AFTER_DARK, RideName.fromApiId("gotgmad"));
     assertEquals(RideName.HYPERSPACE_MOUNTAIN, RideName.fromApiId("hyperspace"));
+    assertEquals(RideName.THE_JINGLES_EXPRESS, RideName.fromApiId("rockettrain"));
   }
 }

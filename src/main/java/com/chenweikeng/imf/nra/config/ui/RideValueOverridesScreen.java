@@ -1,7 +1,6 @@
 package com.chenweikeng.imf.nra.config.ui;
 
 import com.chenweikeng.imf.nra.config.ConfigSetting;
-import com.chenweikeng.imf.nra.config.profile.ui.ButtonRenderer;
 import com.chenweikeng.imf.nra.ride.RideName;
 import com.chenweikeng.imf.nra.util.TimeFormatUtil;
 import com.mojang.blaze3d.platform.InputConstants;
